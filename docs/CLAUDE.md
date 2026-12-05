@@ -21,7 +21,7 @@ git clone https://github.com/odp1987/genealogy-den-red.git
 - `genealogy.den-red.ru/` — главная: путь рода, прямая линия, населённые пункты.
 - `/rod/` — прямая линия, ветви, открытые вопросы.
 - `/people/` — справочник рода: карточки людей, фильтры, источники, кнопка «⬇ GEDCOM».
-- `/places/`, `/places/krasnopolye/`, `/places/krasnyanka/`, `/places/munino/` (со ссылками на munino.ru) — населённые пункты; дворы РС 1850 со ссылками на сканы.
+- `/places/`, `/places/krasnopolye/`, `/places/krasnyanka/`, `/places/munino/` (со ссылками на munino.ru), страницы связанных мест (`saltovo`, `krasny-yar`, `shcheglovka`, `giaginskaya`, `konstantinovskoe`, `ryasnoe-zakobylye`). Исторические справки берутся из `tools/data/places/<ключ>.md`: это открытые копии, сведений о живущих и внутренних пометок в них быть не должно — населённые пункты; дворы РС 1850 со ссылками на сканы.
 - `/persons/` — жители из рабочей базы: страница на человека (факты, цитаты, сканы) и поиск. Источник: `tools/data/krasnopolye_base.ged`.
 - `/surnames/`, `/sources/`, `/about/` — фамилии, источники, об исследовании.
 - `/base/` — webtrees (на сервере, вне репозитория; деплой его не трогает).

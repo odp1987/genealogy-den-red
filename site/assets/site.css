@@ -80,4 +80,8 @@ table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .e
 .cite{margin-top:6px;font-size:14px;color:#4a453c;background:#f3ecdc;border-left:3px solid var(--acc);padding:6px 10px;border-radius:0 6px 6px 0}
 .cite q{font-style:italic;quotes:"«" "»"}.cite a{white-space:nowrap;font-weight:600}
 .phead .aka{font-size:14.5px;color:#cfc4ae;margin-top:6px}
+ul.hist{list-style:none;padding:0;margin:0 0 18px;border-left:2px solid var(--line)}
+ul.hist li{position:relative;padding:0 0 12px 22px;margin:0}
+ul.hist li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.hist-wrap{max-width:900px}.hist-wrap h3{font-size:21px;margin:26px 0 12px}.hist-wrap a{overflow-wrap:anywhere}
 @media(max-width:640px){body{font-size:15.5px}.wrap{padding:0 16px}.hero{padding:40px 0 36px}section{padding:38px 0}.bar{grid-template-columns:110px 1fr 40px}.hide-s{display:none}}

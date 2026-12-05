@@ -8,6 +8,7 @@ import json, re, collections as C
 from html import escape as E
 from pathlib import Path
 import build_persons as bp
+import topola_data
 
 
 def groups(indi, fam):
@@ -43,6 +44,7 @@ def family_map():
 
 CSS = """<style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -50,6 +52,9 @@ CSS = """<style>
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>"""
 
 
@@ -76,6 +81,34 @@ def build(SITE, page, num, P, fam, obje, sour):
         q = '<span class="q" title="Чтение неуверенное"> ?</span>' if p["q"] else ""
         return f'<span class="pn {cls}"><a href="../persons/{pid}.html">{E(p["name"])}</a>{q}<span class="yr">{E(p["ys"])}</span></span>'
 
+    def chart_html(members, roots):
+        mem = set(members); people = []
+        for pid in members:
+            n = P[pid]["n"]; b, d = n.first("BIRT"), n.first("DEAT")
+            par = []
+            for f in P[pid]["famc"]:
+                r = fam.get(f)
+                if r: par += [bp.ptr(x.val) for x in r.ch if x.tag in ("HUSB", "WIFE") and bp.ptr(x.val) in mem]
+            sps = [s for sp, _ in spouses_children(pid) for s in sp if s in mem]
+            people.append(dict(id=pid, first=P[pid]["given"], last=P[pid]["sur"], sex=sex(pid) if sex(pid) in ("M", "F") else topola_data.guess_sex(P[pid]["given"], P[pid]["sur"]),
+                               b=b.v("DATE") if b else "", d=d.v("DATE") if d else "", dead=bool(d), parents=par[:2], spouses=sps))
+        big = [(r, k) for r, k in roots if k >= 2] or roots[:1]
+        opts = "".join(f'<option value="{r}">{E(P[r]["name"])} ({k} чел.)</option>' for r, k in big)
+        sel = f'<label class="fbr">Ветвь: <select id="fbr">{opts}</select></label>' if len(big) > 1 else ""
+        data = json.dumps(topola_data.build(people), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        h = min(130 * max(gens_of(big[0][0]), 1) + 70, 720)
+        return (f'{sel}<div id="fchart" style="height:clamp(260px,{h}px,75vh)"></div>'
+                f'<script src="../assets/site-tree.js"></script><script>(function(){{var T={data};'
+                f'var t=SiteTree.mount(document.getElementById("fchart"),{{json:T,start:"{big[0][0]}",type:"descendants",'
+                f'href:function(id){{return "../persons/"+id+".html"}},onPick:function(id){{location.href="../persons/"+id+".html"}}}});'
+                f'var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){{t.show(s.value)}});}})();</script>')
+    def gens_of(pid, st=()):
+        best = 1
+        for _, ch in spouses_children(pid):
+            for c in ch:
+                if c not in st: best = max(best, 1 + gens_of(c, st + (pid,)))
+        return best
+
     index = []
     for fid, members in fams.items():
         seen = set()
@@ -89,13 +122,15 @@ def build(SITE, page, num, P, fam, obje, sour):
             return html + (f"<ul>{kids}</ul>" if kids else "")
         tops = sorted((m for m in members if not has_parents(m)), key=lambda m: (0 if sex(m) == "M" else 1, by(m)))
         # вошедших в семью по браку (у супруга есть родители в базе) показываем рядом с супругом
-        items = []
+        items, roots = [], []
         for t in tops:
             if t in seen: continue
             if any(has_parents(x) for sp, _ in spouses_children(t) for x in sp): continue
-            items.append(f"<li>{node(t)}</li>")
+            n0 = len(seen); items.append(f"<li>{node(t)}</li>"); roots.append((t, len(seen) - n0))
         for t in sorted(members, key=lambda m: (has_parents(m), by(m))):
-            if t not in seen: items.append(f"<li>{node(t)}</li>")
+            if t not in seen:
+                n0 = len(seen); items.append(f"<li>{node(t)}</li>"); roots.append((t, len(seen) - n0))
+        chart = chart_html(members, roots)
 
         males = [m for m in members if sex(m) == "M"] or members
         sur = C.Counter(P[m]["sur"] for m in males if P[m]["sur"]).most_common(1)
@@ -134,7 +169,9 @@ def build(SITE, page, num, P, fam, obje, sour):
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q={E(sur)}">{E(sur)}</a></div>
 <h1>{E(title)}</h1><p>{E(sub)}</p>{oth}</div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+{chart}
+<h3 class="flist">Списком</h3>
 <ul class="ftree">{"".join(items)}</ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>

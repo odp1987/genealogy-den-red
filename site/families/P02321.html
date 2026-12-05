@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Цодько">Цодько</a></div>
 <h1>Цодько Яков Акимов и его семья</h1><p>Краснополье · ревизская сказка 1850: семья № 279 · 8 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,460px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P02321","firstName":"Яков Акимов","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":["F1"],"birth":{"date":{"year":1777,"qualifier":"abt"}},"death":{"date":{"year":1836}}},{"id":"P02322","firstName":"Максим Яковлев","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":["F2","F3"],"famc":"F1","birth":{"date":{"year":1819,"qualifier":"abt"}}},{"id":"P02323","firstName":"Денис Максимов","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F2","birth":{"date":{"year":1846,"qualifier":"abt"}}},{"id":"P02324","firstName":"Василий Яковлев","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1825,"qualifier":"abt"}}},{"id":"P02327","firstName":"Иван Яковлев","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1823,"qualifier":"abt"}}},{"id":"P02328","firstName":"Лаврентий Яковлев","lastName":"Цодько","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1832,"qualifier":"abt"}}},{"id":"P02329","firstName":"Екатерина Яковлева","lastName":"Цодько","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1828,"qualifier":"abt"}}},{"id":"P02330","firstName":"Домникия Кузьмина","lastName":"Цодько","sex":"F","hideId":true,"hideSex":true,"fams":["F3"],"birth":{"date":{"year":1818,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P02322","P02324","P02327","P02328","P02329"],"husb":"P02321"},{"id":"F2","children":["P02323"],"husb":"P02322"},{"id":"F3","children":[],"husb":"P02322","wife":"P02330"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P02321",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P02321.html">Яков Акимов Цодько</a><span class="yr">ок. 1777 – 1836</span></span><ul><li><span class="pn m"><a href="../persons/P02322.html">Максим Яковлев Цодько</a><span class="yr">р. ок. 1819</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P02330.html">Домникия Кузьмина Цодько</a><span class="yr">р. ок. 1818</span></span><ul><li><span class="pn m"><a href="../persons/P02323.html">Денис Максимов Цодько</a><span class="yr">р. ок. 1846</span></span></li></ul></li><li><span class="pn m"><a href="../persons/P02327.html">Иван Яковлев Цодько</a><span class="yr">р. ок. 1823</span></span></li><li><span class="pn m"><a href="../persons/P02324.html">Василий Яковлев Цодько</a><span class="yr">р. ок. 1825</span></span></li><li><span class="pn f"><a href="../persons/P02329.html">Екатерина Яковлева Цодько</a><span class="yr">р. ок. 1828</span></span></li><li><span class="pn m"><a href="../persons/P02328.html">Лаврентий Яковлев Цодько</a><span class="yr">р. ок. 1832</span></span></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

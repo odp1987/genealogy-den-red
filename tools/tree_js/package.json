@@ -1,0 +1,16 @@
+{
+  "name": "site-tree",
+  "private": true,
+  "description": "Схема древа для сайта: сборка Topola в site/assets/site-tree.js",
+  "scripts": {
+    "build": "esbuild site-tree.js --bundle --format=iife --global-name=SiteTree --minify --legal-comments=inline --outfile=../../site/assets/site-tree.js"
+  },
+  "dependencies": {
+    "d3-selection": "3.0.1",
+    "d3-zoom": "3.0.1",
+    "topola": "3.12.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

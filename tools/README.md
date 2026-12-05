@@ -6,7 +6,7 @@
 |---|---|
 | `trees/Осышные.ged` | Источник древа, GEDCOM 7.0: 84 персоны, 21 семья. Открытая копия без сведений о живущих — `site/osyshnye-v7.ged`, её отдаёт кнопка «⬇ GEDCOM». |
 | `trees/photos/Осышные/25.jpg` | Фото по папкам древ. |
-| `render_genealogy.py` | GEDCOM → `site/people/index.html` (справочник рода) + `site/tree/index.html` (классическое древо); в конце вызывает `build_pages.py`. Данные и GEDCOM вшиваются в HTML (base64), внешних CDN нет, сайт работает офлайн. |
+| `render_genealogy.py` | GEDCOM → `site/people/index.html` (справочник рода) + `site/tree/index.html` (схема древа на Topola, см. `tools/tree_js/README.md`); в конце вызывает `build_pages.py`. Данные и GEDCOM вшиваются в HTML (base64), внешних CDN нет, сайт работает офлайн. |
 | `build_pages.py` | Страницы сайта: главная, `rod/`, `places/` (+ `krasnopolye/`, `krasnyanka/`), `surnames/`, `sources/`, `about/` и общий стиль `assets/site.css`. Тексты и вёрстка правятся здесь. |
 | `data/krasnopolye_1850.json` | Сводные данные РС 1850: дворы, фамилии, источники. Выгружаются из рабочей базы (xlsx) скриптом `export_site_data.py` из закрытого репозитория исследования. |
 | `build_persons.py` | Страницы жителей `persons/<ID>.html` и поиск `persons/` из GEDCOM рабочей базы `data/krasnopolye_base.ged` (в нём нет живущих людей). |

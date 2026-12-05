@@ -25,7 +25,7 @@ git clone https://github.com/odp1987/genealogy-den-red.git
 - `/persons/` — жители из рабочей базы: страница на человека (факты, цитаты, сканы) и поиск. Источник: `tools/data/krasnopolye_base.ged`.
 - `/surnames/`, `/sources/`, `/about/` — фамилии, источники, об исследовании.
 - `/base/` — webtrees (на сервере, вне репозитория; деплой его не трогает).
-- `genealogy.den-red.ru/tree/` — классическое древо.
+- `genealogy.den-red.ru/tree/` — древо: схема Topola (предки и потомки выбранного), файл `site/assets/site-tree.js`, см. `tools/tree_js/README.md`.
 - `genealogy.den-red.ru/osyshnye-v7.ged` — GEDCOM, тот же файл отдаёт кнопка.
 - `genealogy.den-red.ru/photos/Осышные/25.jpg` — фотография.
 

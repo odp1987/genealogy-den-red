@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Гладушка">Гладушка</a></div>
 <h1>Гладушка Иван Изосимов и его семья</h1><p>Краснополье · ревизская сказка 1850: семья № 97 · 9 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,460px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P00650","firstName":"Иван Изосимов","lastName":"Гладушка","sex":"M","hideId":true,"hideSex":true,"fams":["F1"],"birth":{"date":{"year":1785,"qualifier":"abt"}}},{"id":"P00651","firstName":"Карп Иванов","lastName":"Гладушка","sex":"M","hideId":true,"hideSex":true,"fams":["F2","F3"],"famc":"F1","birth":{"date":{"year":1814,"qualifier":"abt"}}},{"id":"P00652","firstName":"Дорофей Иванов","lastName":"Гладушка","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1826,"qualifier":"abt"}}},{"id":"P00653","firstName":"Тимофей Иванов","lastName":"Гладушка","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1830,"qualifier":"abt"}}},{"id":"P00654","firstName":"Елисавета Иванова","lastName":"Гладушка","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1827,"qualifier":"abt"}}},{"id":"P00655","firstName":"Марья Иванова","lastName":"Гладушка","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1829,"qualifier":"abt"}}},{"id":"P00656","firstName":"Ульяна Федотова","lastName":"Гладушка","sex":"F","hideId":true,"hideSex":true,"fams":["F3"],"birth":{"date":{"year":1820,"qualifier":"abt"}}},{"id":"P00657","firstName":"Ульяна Карпова","lastName":"Гладушка","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F2","birth":{"date":{"year":1846,"qualifier":"abt"}}},{"id":"P00658","firstName":"Надежда Карпова","lastName":"Гладушка","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F2","birth":{"date":{"year":1850,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P00651","P00652","P00653","P00654","P00655"],"husb":"P00650"},{"id":"F2","children":["P00657","P00658"],"husb":"P00651"},{"id":"F3","children":[],"husb":"P00651","wife":"P00656"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P00650",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P00650.html">Иван Изосимов Гладушка</a><span class="yr">р. ок. 1785</span></span><ul><li><span class="pn m"><a href="../persons/P00651.html">Карп Иванов Гладушка</a><span class="yr">р. ок. 1814</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P00656.html">Ульяна Федотова Гладушка</a><span class="yr">р. ок. 1820</span></span><ul><li><span class="pn f"><a href="../persons/P00657.html">Ульяна Карпова Гладушка</a><span class="yr">р. ок. 1846</span></span></li><li><span class="pn f"><a href="../persons/P00658.html">Надежда Карпова Гладушка</a><span class="yr">р. ок. 1850</span></span></li></ul></li><li><span class="pn m"><a href="../persons/P00652.html">Дорофей Иванов Гладушка</a><span class="yr">р. ок. 1826</span></span></li><li><span class="pn f"><a href="../persons/P00654.html">Елисавета Иванова Гладушка</a><span class="yr">р. ок. 1827</span></span></li><li><span class="pn f"><a href="../persons/P00655.html">Марья Иванова Гладушка</a><span class="yr">р. ок. 1829</span></span></li><li><span class="pn m"><a href="../persons/P00653.html">Тимофей Иванов Гладушка</a><span class="yr">р. ок. 1830</span></span></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

@@ -333,7 +333,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="grid g2">
 <div class="card"><h3>Константин и Ефим</h3><p>Константин Кондратович (около 1857) записан в ревизии 1858 года в Краснянке. Прямого документа, который называет его отцом Ефима (1889), пока нет: нужна метрическая запись о рождении Ефима.</p></div>
 <div class="card"><h3>Жена Кондрата</h3><p>В ревизии 1858 года имя жены Кондрата Филипповича читается неуверенно: Ксения или Домна. Проверяется по метрическим книгам Краснянки.</p></div>
-<div class="card"><h3>Присяга 1762 года</h3><p>В именном списке Краснопольской сотни записан казак «Никифоръ Осичной» (ЦДИАК, ф. 51, оп. 1, д. 2302, л. 121). В сотне названо 1542 человека, среди них ещё трое Осичных, двое Тарасенко и двое Голиченко. <a href="https://disk.yandex.ru/d/eqdD-JMGducwhQ/110303759_00126.jpg" target="_blank" rel="noopener">Скан листа ↗</a></p></div>
+<div class="card"><h3>Присяга 1762 года</h3><p>В именном списке Краснопольской сотни записан казак «Никифоръ Осичной» (ЦДИАК, ф. 51, оп. 1, д. 2302, л. 121). В сотне названо 1542 человека, среди них ещё трое Осичных, двое Тарасенко и двое Голиченко. <a href="https://disk.yandex.ru/d/eqdD-JMGducwhQ/110303759_00126.jpg" target="_blank" rel="noopener">Скан листа ↗</a> · <a href="../places/krasnopolye/sotnya-1762/">Весь список сотни</a></p></div>
 <div class="card"><h3>Другие Осычные Краснополья</h3><p>В ревизии 1850 года в слободе семь дворов с этой фамилией. Их родство с линией Гаврилы Никифоровича предстоит установить по ревизиям 1782–1835 годов.</p></div>
 </div></div></section>"""
     write("rod/index.html", page("../", "rod", "Род Осышных — прямая линия и ветви", rod))
@@ -351,6 +351,37 @@ def build(trees, SITE, TREES_DIR):
 <section class="alt"><div class="wrap"><h2>Связанные места</h2><p class="sec-sub">Места примыкающих ветвей рода и ранней истории края. По каждому есть краткая историческая справка, подробное исследование впереди.</p>
 <div class="grid g4">{"".join(f'<a class="card todo" href="{k}/"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>{E(c)}</p></a>' for a, b, c, k, _ in BACKLOG)}</div></div></section>"""
     write("places/index.html", page("../", "places", "Населённые пункты — Род Осышных", places))
+
+    # ---------- Краснопольская сотня 1762
+    SOT = D.get("sotnya1762", [])
+    if SOT:
+        SC62 = "https://disk.yandex.ru/d/eqdD-JMGducwhQ/110303759_"
+        nq = sum(1 for x in SOT if x[5]); razr = {}
+        for x in SOT: razr[x[6]] = razr.get(x[6], 0) + 1
+        sot = f"""
+<div class="phead"><div class="wrap"><div class="crumbs"><a href="../../../">Главная</a> / <a href="../../">Населённые пункты</a> / <a href="../">Краснополье</a> / Сотня 1762 года</div>
+<h1>Краснопольская сотня, 1762 год</h1><p>Именной список сотни Сумского слободского полка: старшина, казаки, казачьи свойственники и подпомощники. {num(len(SOT))} человек, у каждого ссылка на лист и скан.</p></div></div>
+<section><div class="wrap">
+<div class="note"><b>Источник.</b> ЦДИАК Украины, ф. 51, оп. 1, д. 2302, лл. 121–134 об. (плёнка FamilySearch 110303759, кадры 126–140). Дело сборное: первая его часть содержит реестры Острогожского полка, присягавшего Петру III в апреле 1762 года. На листах Краснопольской сотни нет ни даты, ни имени государя, заглавный лист этой части в копии отсутствует. Поэтому список отнесён к 1762 году по делу, а кому присягала сотня, пока не установлено.<br><b>Чтение.</b> Это первое чтение скорописи. Знак <span class="q">?</span> стоит у {num(nq)} фамилий, прочитанных неуверенно; остальные читаются вероятно или уверенно. Родство в списке не указано: однофамильцы не обязательно родственники.</div>
+<div class="tools" style="margin-top:18px"><input id="q" type="search" placeholder="Фамилия или имя">
+<select id="rz"><option value="">Все разряды</option>{"".join(f"<option>{E(k)}</option>" for k in sorted(razr, key=lambda k: -razr[k]) if razr[k] > 5)}</select>
+<select id="cf"><option value="">Любое чтение</option><option value="уверенно">уверенно</option><option value="вероятно">вероятно</option><option value="спорно">спорно</option></select><span class="cnt" id="cnt"></span></div>
+<div class="tw"><table class="t" id="st"><thead><tr><th>Лист</th><th>Имя и фамилия</th><th class="hide-s">Разряд</th><th class="hide-s">В документе</th><th>Чтение</th><th>Скан</th></tr></thead><tbody></tbody></table></div>
+<p id="more" style="text-align:center;margin-top:16px"></p></div></section>"""
+        sscript = """<script>
+const S=__S__,SC="__SC__";const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>s.toLowerCase().replace(/ё/g,"е");let lim=100;
+function draw(){const q=norm($("#q").value.trim()),rz=$("#rz").value,cf=$("#cf").value;
+ const r=S.filter(x=>(!rz||x[6]===rz)&&(!cf||x[9].startsWith(cf))&&(!q||norm(x[3]+" "+x[4]+" "+x[8]).includes(q)));
+ $("#cnt").textContent="Найдено: "+r.length;
+ $("#st tbody").innerHTML=r.slice(0,lim).map(x=>`<tr><td>${esc(x[1])}<span style="color:var(--dim);font-size:13px"> · ${esc(x[2])}</span></td><td><a href="../../../persons/${x[0]}.html">${esc(x[3])} <b>${esc(x[4])}</b></a>${x[5]?'<span class="q" title="Чтение неуверенное"> ?</span>':''}</td><td class="hide-s">${esc(x[6])}</td><td class="hide-s"><q>${esc(x[8])}</q></td><td>${esc(x[9])}</td><td style="white-space:nowrap">${x[7]?`<a href="${SC+x[7]}.jpg" target="_blank" rel="noopener">кадр ${+x[7]} ↗</a>`:''}</td></tr>`).join("");
+ $("#more").innerHTML=r.length>lim?`<a class="btn l" href="#" id="mb">Показать ещё (${r.length-lim})</a>`:"";
+ const mb=$("#mb");if(mb)mb.onclick=e=>{e.preventDefault();lim+=300;draw()};}
+["q","rz","cf"].forEach(i=>$("#"+i).addEventListener("input",()=>{lim=100;draw()}));
+const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("q");draw();
+</script>""".replace("__S__", json.dumps(SOT, ensure_ascii=False, separators=(",", ":"))).replace("__SC__", SC62)
+        write("places/krasnopolye/sotnya-1762/index.html", page("../../../", "places", "Краснопольская сотня, 1762 год — именной список", sot, sscript))
 
     # ---------- Краснополье
     top = sorted(D["surnames"], key=lambda x: -x[4].get("сл. Краснополье", 0))[:15]
@@ -386,6 +417,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="tw"><table class="t" id="hh"><thead><tr><th>№ семьи</th><th>Глава двора</th><th class="hide-s">Населённый пункт</th><th class="num">М</th><th class="num">Ж</th><th class="hide-s">Помета</th><th>Скан</th></tr></thead><tbody></tbody></table></div>
 <p id="more" style="text-align:center;margin-top:16px"></p>
 </div></section>
+<section id="sotnya"><div class="wrap"><h2>Краснопольская сотня, 1762 год</h2><p class="sec-sub">За двадцать лет до первой сохранившейся ревизии: именной список сотни Сумского слободского полка, {num(len(D.get("sotnya1762", [])))} человек. Среди казаков записан Никифоръ Осичной.</p><p><a class="btn" href="sotnya-1762/">Открыть список сотни</a></p></div></section>
 <section class="alt" id="okruga"><div class="wrap"><h2>Округа</h2><p class="sec-sub">Населённые пункты той же ревизской сказки. Их дворы есть в таблице выше.</p><div class="grid g4">{okr}</div></div></section>"""
     kscript = """<script>
 const H=__HH__,SC=__SC__;const $=s=>document.querySelector(s);

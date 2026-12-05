@@ -211,7 +211,7 @@ input{flex:1;min-width:220px}
 #sideMask.open{display:block}
 </style></head><body>
 <header><h1>🌳 Род Осышных и примыкаемые линии</h1>
-<div class="sub">Объединение источников: РС 1858/1850 (документальные якоря) · Родословная 2006 (даты предварительные) · переписка семьи. Обновлено 17.09.2026.</div></header>
+<div class="sub">Объединение источников: РС 1782–1858 (документальные якоря) · Родословная 2006 (даты предварительные) · переписка семьи. Обновлено 05.12.2026.</div></header>
 <div id="bar">
 <input id="q" placeholder="Поиск: фамилия, имя, годы…">
 <select id="br"><option value="">Все ветви</option></select>
@@ -793,7 +793,7 @@ function draw(){
   const tg=el.querySelector(".tg");
   if(tg)tg.onclick=e=>{e.stopPropagation();const pid=+el.dataset.pid;
    if(folded.has(pid))folded.delete(pid);else folded.add(pid);draw();};});
- $("#cnt").textContent="58 персон";
+ $("#cnt").textContent=D.people.length+" персон";
  return L;}
 let FOCUS=null;
 // --- зум/пан ---

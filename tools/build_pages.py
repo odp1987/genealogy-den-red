@@ -377,7 +377,7 @@ def build(trees, SITE, TREES_DIR):
 {history_section("krasnopolye")}
 <section id="dvory"><div class="wrap"><h2>Дворы по ревизии 1850 года</h2>
 <p class="sec-sub">Все {tot['households']} дворов Краснополья и округи. Номер семьи взят из сказки, ссылка открывает скан листа.</p>
-<div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение ещё сверяется по соседним ревизиям: таких фамилий в очереди {tot['to_check']}. Отчества даны так, как в документе.</div>
+<div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение фамилии остаётся неуверенным и после сверки с ревизиями 1835 и 1858 годов: таких фамилий {sum(1 for x in D['surnames'] if x[3])}. Отчества даны так, как в документе.</div>
 <div class="tools"><input id="q" placeholder="Поиск: фамилия или имя главы двора"><select id="pl"><option value="">Все населённые пункты</option></select>
 <select id="mv"><option value="">Все дворы</option><option value="Сарат">Ушли в Саратовскую губ.</option><option value="Екат">Ушли в Екатеринославскую губ.</option></select><span class="cnt" id="cnt"></span></div>
 <div class="tw"><table class="t" id="hh"><thead><tr><th>№ семьи</th><th>Глава двора</th><th class="hide-s">Населённый пункт</th><th class="num">М</th><th class="num">Ж</th><th class="hide-s">Помета</th><th>Скан</th></tr></thead><tbody></tbody></table></div>

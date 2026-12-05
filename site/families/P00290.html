@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Рибальченко">Рибальченко</a></div>
 <h1>Рибальченко Антон Петров и его семья</h1><p>Краснополье · ревизская сказка 1850: семья № 38 · 4 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,330px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P00290","firstName":"Антон Петров","lastName":"Рибальченко","sex":"M","hideId":true,"hideSex":true,"fams":["F1"],"birth":{"date":{"year":1790,"qualifier":"abt"}}},{"id":"P00291","firstName":"Лаврентий Антонов","lastName":"Рибальченко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1823,"qualifier":"abt"}}},{"id":"P00292","firstName":"Михайло Антонов","lastName":"Рибальченко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1827,"qualifier":"abt"}}},{"id":"P00293","firstName":"Василий Антонов","lastName":"Рибальченко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1833,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P00291","P00292","P00293"],"husb":"P00290"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P00290",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P00290.html">Антон Петров Рибальченко</a><span class="yr">р. ок. 1790</span></span><ul><li><span class="pn m"><a href="../persons/P00291.html">Лаврентий Антонов Рибальченко</a><span class="yr">р. ок. 1823</span></span></li><li><span class="pn m"><a href="../persons/P00292.html">Михайло Антонов Рибальченко</a><span class="yr">р. ок. 1827</span></span></li><li><span class="pn m"><a href="../persons/P00293.html">Василий Антонов Рибальченко</a><span class="yr">р. ок. 1833</span></span></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Руденко">Руденко</a></div>
 <h1>Руденко Степан Авдеев и его семья</h1><p>Самотоевка · ревизская сказка 1850: семья № СМ · 4 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,460px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P05704","firstName":"Степан Авдеев","lastName":"Руденко","sex":"M","hideId":true,"hideSex":true,"fams":["F1"],"birth":{"date":{"year":1786,"qualifier":"abt"}},"death":{"date":{"year":1846}}},{"id":"P05705","firstName":"Денис Степанов","lastName":"Руденко","sex":"M","hideId":true,"hideSex":true,"fams":["F2","F3"],"famc":"F1","birth":{"date":{"year":1825,"qualifier":"abt"}}},{"id":"P05706","firstName":"Анисия Иванова","lastName":"Руденко","sex":"F","hideId":true,"hideSex":true,"fams":["F3"],"birth":{"date":{"year":1831,"qualifier":"abt"}}},{"id":"P05707","firstName":"Ирина Денисова","lastName":"Руденко","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F2","birth":{"date":{"year":1850,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P05705"],"husb":"P05704"},{"id":"F2","children":["P05707"],"husb":"P05705"},{"id":"F3","children":[],"husb":"P05705","wife":"P05706"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P05704",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P05704.html">Степан Авдеев Руденко</a><span class="yr">ок. 1786 – 1846</span></span><ul><li><span class="pn m"><a href="../persons/P05705.html">Денис Степанов Руденко</a><span class="yr">р. ок. 1825</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P05706.html">Анисия Иванова Руденко</a><span class="yr">р. ок. 1831</span></span><ul><li><span class="pn f"><a href="../persons/P05707.html">Ирина Денисова Руденко</a><span class="yr">р. ок. 1850</span></span></li></ul></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

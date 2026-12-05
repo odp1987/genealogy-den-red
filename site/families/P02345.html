@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Кононенко">Кононенко</a></div>
 <h1>Кононенко Игнат Пархомов и его семья</h1><p>Краснополье · ревизская сказка 1850: семья № 281 · 7 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,460px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P02345","firstName":"Игнат Пархомов","lastName":"Кононенко","sex":"M","hideId":true,"hideSex":true,"fams":["F1"],"birth":{"date":{"year":1789,"qualifier":"abt"}},"death":{"date":{"year":1837}}},{"id":"P02346","firstName":"Яков Игнатов","lastName":"Кононенко","sex":"M","hideId":true,"hideSex":true,"fams":["F2","F4"],"famc":"F1","birth":{"date":{"year":1823,"qualifier":"abt"}}},{"id":"P02347","firstName":"Григорий Яковлев","lastName":"Кононенко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F2","birth":{"date":{"year":1846,"qualifier":"abt"}}},{"id":"P02348","firstName":"Тимофей Игнатов","lastName":"Кононенко","sex":"M","hideId":true,"hideSex":true,"fams":["F3","F5"],"famc":"F1","birth":{"date":{"year":1825,"qualifier":"abt"}}},{"id":"P02349","firstName":"Дмитрий Тимофеев","lastName":"Кононенко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F3","birth":{"date":{"year":1849,"qualifier":"abt"}}},{"id":"P02355","firstName":"Елена Захарова","lastName":"Кононенко","sex":"F","hideId":true,"hideSex":true,"fams":["F4"],"birth":{"date":{"year":1825,"qualifier":"abt"}}},{"id":"P02356","firstName":"Домникия Сидорова","lastName":"Кононенко","sex":"F","hideId":true,"hideSex":true,"fams":["F5"],"birth":{"date":{"year":1826,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P02346","P02348"],"husb":"P02345"},{"id":"F2","children":["P02347"],"husb":"P02346"},{"id":"F3","children":["P02349"],"husb":"P02348"},{"id":"F4","children":[],"husb":"P02346","wife":"P02355"},{"id":"F5","children":[],"husb":"P02348","wife":"P02356"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P02345",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P02345.html">Игнат Пархомов Кононенко</a><span class="yr">ок. 1789 – 1837</span></span><ul><li><span class="pn m"><a href="../persons/P02346.html">Яков Игнатов Кононенко</a><span class="yr">р. ок. 1823</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P02355.html">Елена Захарова Кононенко</a><span class="yr">р. ок. 1825</span></span><ul><li><span class="pn m"><a href="../persons/P02347.html">Григорий Яковлев Кононенко</a><span class="yr">р. ок. 1846</span></span></li></ul></li><li><span class="pn m"><a href="../persons/P02348.html">Тимофей Игнатов Кононенко</a><span class="yr">р. ок. 1825</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P02356.html">Домникия Сидорова Кононенко</a><span class="yr">р. ок. 1826</span></span><ul><li><span class="pn m"><a href="../persons/P02349.html">Дмитрий Тимофеев Кононенко</a><span class="yr">р. ок. 1849</span></span></li></ul></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

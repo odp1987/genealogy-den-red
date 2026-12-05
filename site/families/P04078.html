@@ -10,7 +10,9 @@
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / <a href="./">Семьи</a> / <a href="./?q=Фоменко">Фоменко</a></div>
 <h1>Фоменко Осип Самойлов и его семья</h1><p>хутор Вольский · ревизская сказка 1850: семья № ХВ · 5 чел.</p></div></div>
 <section><div class="wrap layout"><div>
-<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Имя ведёт на страницу человека с цитатами и сканами.</p>
+<h2>Древо семьи</h2><p class="sec-sub">Составлено по записям документов. Схему можно двигать и увеличивать; имя ведёт на страницу человека с цитатами и сканами.</p>
+<div id="fchart" style="height:clamp(260px,330px,75vh)"></div><script src="../assets/site-tree.js"></script><script>(function(){var T={"indis":[{"id":"P04078","firstName":"Осип Самойлов","lastName":"Фоменко","sex":"M","hideId":true,"hideSex":true,"fams":["F1","F2"],"birth":{"date":{"year":1815,"qualifier":"abt"}}},{"id":"P04079","firstName":"Петр Осипов","lastName":"Фоменко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1844,"qualifier":"abt"}}},{"id":"P04080","firstName":"Прокофий Осипов","lastName":"Фоменко","sex":"M","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1850,"qualifier":"abt"}}},{"id":"P04082","firstName":"Елена Авраамова","lastName":"Фоменко","sex":"F","hideId":true,"hideSex":true,"fams":["F2"],"birth":{"date":{"year":1816,"qualifier":"abt"}}},{"id":"P04083","firstName":"Наталья Осипова","lastName":"Фоменко","sex":"F","hideId":true,"hideSex":true,"fams":[],"famc":"F1","birth":{"date":{"year":1847,"qualifier":"abt"}}}],"fams":[{"id":"F1","children":["P04079","P04080","P04083"],"husb":"P04078"},{"id":"F2","children":[],"husb":"P04078","wife":"P04082"}]};var t=SiteTree.mount(document.getElementById("fchart"),{json:T,start:"P04078",type:"descendants",href:function(id){return "../persons/"+id+".html"},onPick:function(id){location.href="../persons/"+id+".html"}});var s=document.getElementById("fbr");if(s)s.addEventListener("change",function(){t.show(s.value)});})();</script>
+<h3 class="flist">Списком</h3>
 <ul class="ftree"><li><span class="pn m"><a href="../persons/P04078.html">Осип Самойлов Фоменко</a><span class="yr">р. ок. 1815</span></span><span class="sp">жена:</span> <span class="pn f"><a href="../persons/P04082.html">Елена Авраамова Фоменко</a><span class="yr">р. ок. 1816</span></span><ul><li><span class="pn m"><a href="../persons/P04079.html">Петр Осипов Фоменко</a><span class="yr">р. ок. 1844</span></span></li><li><span class="pn f"><a href="../persons/P04083.html">Наталья Осипова Фоменко</a><span class="yr">р. ок. 1847</span></span></li><li><span class="pn m"><a href="../persons/P04080.html">Прокофий Осипов Фоменко</a><span class="yr">р. ок. 1850</span></span></li></ul></li></ul>
 <div class="note" style="margin-top:22px">Родство показано так, как оно записано в документе. Связи между дворами с одной фамилией сюда попадают только тогда, когда они подтверждены записью.</div>
 </div><aside>
@@ -25,6 +27,7 @@
 </div></footer>
 <style>
 .ftree,.ftree ul{list-style:none;margin:0;padding:0}
+.ftree{overflow-x:auto;padding-bottom:6px}
 .ftree ul{margin-left:13px;padding-left:20px;border-left:2px solid var(--line)}
 .ftree li{position:relative;padding:5px 0}
 .ftree ul>li:before{content:"";position:absolute;left:-20px;top:20px;width:15px;border-top:2px solid var(--line)}
@@ -32,5 +35,8 @@
 .ftree .pn.m{border-left:4px solid #5b7a99}.ftree .pn.f{border-left:4px solid #b5654a}
 .ftree .yr{color:var(--dim);font-size:13px;margin-left:6px}.ftree .sp{color:var(--dim);font-size:14px;margin-left:8px}
 .ftree .q{color:var(--acc)}
+.layout>div{min-width:0}
+.flist{margin:26px 0 8px;font:600 17px Georgia,serif}
+.fbr{display:inline-block;margin:0 0 8px;font-size:15px}.fbr select{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
 </style>
 </body></html>

@@ -3,6 +3,7 @@
 данные таблиц вшиты в страницы. Сводные данные по дворам РС 1850 — tools/data/krasnopolye_1850.json
 (выгружаются из рабочей базы скриптом export_site_data.py)."""
 import json, re, html, datetime, urllib.parse
+import build_persons
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "krasnopolye_1850.json"
@@ -11,8 +12,8 @@ SCAN_1850 = SCAN_BASE + "103500928 - 9 РС Краснополье/"
 SCAN_FOLDER = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A"
 E = html.escape
 
-MENU = [("", "home", "Главная"), ("rod/", "rod", "Род"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
-        ("places/", "places", "Населённые пункты"), ("surnames/", "surnames", "Фамилии"),
+MENU = [("rod/", "rod", "Род"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
+        ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
 
 NAV_CSS = """.nav{background:#23201b;color:#f3ead9}
@@ -93,6 +94,16 @@ table.t tbody tr:hover td{background:#faf5ea}
 .prose{max-width:800px}.prose p{margin:0 0 14px}.prose h2{margin:34px 0 10px;font-size:26px}.prose ul{padding-left:22px;margin:0 0 14px}.prose li{margin:5px 0}
 footer{background:#23201b;color:#bfb49f;padding:34px 0;font-size:14px}footer a{color:#e3d9c6}
 footer .fg{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.box h3{font:600 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.box ul{list-style:none;margin:0;padding:0}.box li{padding:5px 0;border-bottom:1px dotted var(--line);font-size:15px}.box li:last-child{border:0}
+.yr{color:var(--dim);font-size:13.5px;white-space:nowrap}
+table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .ev{font-weight:600}.facts .pl{color:var(--dim);font-size:14px}
+.cite{margin-top:6px;font-size:14px;color:#4a453c;background:#f3ecdc;border-left:3px solid var(--acc);padding:6px 10px;border-radius:0 6px 6px 0}
+.cite q{font-style:italic;quotes:"«" "»"}.cite a{white-space:nowrap;font-weight:600}
+.phead .aka{font-size:14.5px;color:#cfc4ae;margin-top:6px}
 @media(max-width:640px){body{font-size:15.5px}.wrap{padding:0 16px}.hero{padding:40px 0 36px}section{padding:38px 0}.bar{grid-template-columns:110px 1fr 40px}.hide-s{display:none}}
 """
 
@@ -123,7 +134,7 @@ def page(root, active, title, body, script=""):
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
-<meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где он жил. Ревизские сказки, метрические книги, ссылки на источники.">
+<meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где жили его предки. Ревизские сказки, метрические книги, ссылки на источники.">
 <link rel="stylesheet" href="{root}assets/site.css">
 </head><body>
 {nav(root, active)}
@@ -193,9 +204,9 @@ def build(trees, SITE, TREES_DIR):
     home = f"""
 <div class="hero"><div class="wrap">
 <div class="kicker">Генеалогическое исследование Дениса Осышного</div>
-<h1>Род Осышных и сёла, в которых он жил</h1>
+<h1>Род Осышных и сёла его предков</h1>
 <p class="lead">{len(chain)} поколений одной семьи: от слободы Краснополье Ахтырского уезда до саратовского Заволжья. А вместе с ними их соседи: все дворы и фамилии по ревизским сказкам. У каждого факта есть ссылка на документ.</p>
-<div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="surnames/">Найти фамилию</a></div>
+<div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
 <div class="stats">
 <div><b>{len(chain)}</b><span>поколений прямой линии</span></div>
 <div><b>{len(people)}</b><span>персоны в древе рода</span></div>
@@ -266,7 +277,7 @@ def build(trees, SITE, TREES_DIR):
     rows = "".join(f'<tr><td>{E(k)}</td><td class="num">{num(v["n"])}</td><td class="num">{num(v["m"])}</td><td class="num">{num(v["f"])}</td><td class="num">{v["hh"]}</td></tr>' for k, v in PL.items())
     places = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Населённые пункты</div>
-<h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жил род и его соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
+<h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жили предки рода и их соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
 <section><div class="wrap"><h2>Исследованные</h2><p class="sec-sub">Данные внесены в базу, у дворов есть ссылки на сканы.</p>
 <div class="grid g3">{place_cards.replace('href="places/', 'href="')}</div>
 <h2 style="margin-top:46px">Ревизия 1850 года по населённым пунктам</h2><p class="sec-sub">9-я ревизия, плёнка FamilySearch 103500928. Женщин в сказке меньше, потому что часть листов учитывает только мужской пол.</p>
@@ -318,7 +329,7 @@ let lim=60;
 function draw(){const q=$("#q").value.trim().toLowerCase(),pl=$("#pl").value,mv=$("#mv").value;
  const r=H.filter(h=>(!pl||h[0]===pl)&&(!mv||h[8].startsWith(mv))&&(!q||(h[3]+" "+h[5]).toLowerCase().includes(q)));
  $("#cnt").textContent="Найдено дворов: "+r.length;
- $("#hh tbody").innerHTML=r.slice(0,lim).map(h=>`<tr><td>${esc(h[2])}</td><td><b>${esc(h[3])}</b>${h[4]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''} ${esc(h[5])}${h[1]?`<br><span class="pill">${esc(h[1])}</span>`:''}</td><td class="hide-s">${esc(h[0])}</td><td class="num">${h[6]}</td><td class="num">${h[7]}</td><td class="hide-s">${h[8]?`<span class="pill g">${esc(h[8])}</span>`:''}</td><td>${h[9]?`<a href="${SC+encodeURIComponent(h[9])}.jpg" target="_blank" rel="noopener">кадр ${h[9].slice(-5)} ↗</a>`:''}</td></tr>`).join("");
+ $("#hh tbody").innerHTML=r.slice(0,lim).map(h=>`<tr><td>${esc(h[2])}</td><td><a href="../../persons/${h[10]}.html"><b>${esc(h[3])}</b></a>${h[4]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''} ${esc(h[5])}${h[1]?`<br><span class="pill">${esc(h[1])}</span>`:''}</td><td class="hide-s">${esc(h[0])}</td><td class="num">${h[6]}</td><td class="num">${h[7]}</td><td class="hide-s">${h[8]?`<span class="pill g">${esc(h[8])}</span>`:''}</td><td>${h[9]?`<a href="${SC+encodeURIComponent(h[9])}.jpg" target="_blank" rel="noopener">кадр ${h[9].slice(-5)} ↗</a>`:''}</td></tr>`).join("");
  $("#more").innerHTML=r.length>lim?`<a class="btn l" href="#" id="mb">Показать ещё (${r.length-lim})</a>`:"";
  const mb=$("#mb");if(mb)mb.onclick=e=>{e.preventDefault();lim+=200;draw()};}
 ["q","pl","mv"].forEach(i=>$("#"+i).addEventListener("input",()=>{lim=60;draw()}));
@@ -355,7 +366,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
     # ---------- Фамилии
     sn = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Фамилии</div>
-<h1>Фамилии</h1><p>{tot['surnames']} фамилий Краснополья и округи по ревизии 1850 года. Нажмите на фамилию, чтобы увидеть её дворы.</p></div></div>
+<h1>Фамилии</h1><p>{tot['surnames']} фамилий Краснополья и округи по ревизии 1850 года. Фамилия открывает всех её носителей, число дворов открывает список дворов.</p></div></div>
 <section><div class="wrap">
 <div class="note">Фамилии рода и породнившихся семей выделены. Знак <span class="q">?</span> значит, что чтение фамилии ещё проверяется по соседним ревизиям.</div>
 <div class="tools"><input id="q" placeholder="Поиск фамилии"><select id="pl"><option value="">Все населённые пункты</option></select><span class="cnt" id="cnt"></span></div>
@@ -370,7 +381,7 @@ function draw(){const q=$("#q").value.trim().toLowerCase(),pl=$("#pl").value;
  let r=S.filter(s=>(!q||s[0].toLowerCase().includes(q))&&(!pl||s[4][pl]));
  r.sort((a,b)=>k===0?dir*a[0].localeCompare(b[0],"ru"):dir*(b[k]-a[k]));
  $("#cnt").textContent="Фамилий: "+r.length;
- $("#sn tbody").innerHTML=r.map(s=>`<tr><td><a href="../places/krasnopolye/?q=${encodeURIComponent(s[0])}"${FAM.includes(s[0])?' style="font-weight:700"':''}>${esc(s[0])}</a>${s[3]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''}${FAM.includes(s[0])?' <span class="pill r">род</span>':''}</td><td class="num">${s[1]}</td><td class="num">${s[2]}</td><td>${Object.entries(s[4]).map(([p,n])=>`<span class="pill">${esc(p)} · ${n}</span>`).join("")}</td></tr>`).join("");}
+ $("#sn tbody").innerHTML=r.map(s=>`<tr><td><a href="../persons/?q=${encodeURIComponent(s[0])}"${FAM.includes(s[0])?' style="font-weight:700"':''}>${esc(s[0])}</a>${s[3]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''}${FAM.includes(s[0])?' <span class="pill r">род</span>':''}</td><td class="num">${s[1]}</td><td class="num"><a href="../places/krasnopolye/?q=${encodeURIComponent(s[0])}">${s[2]}</a></td><td>${Object.entries(s[4]).map(([p,n])=>`<span class="pill">${esc(p)} · ${n}</span>`).join("")}</td></tr>`).join("");}
 document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.dataset.k;if(n===k)dir=-dir;else{k=n;dir=1}draw()});
 ["q","pl"].forEach(i=>$("#"+i).addEventListener("input",draw));draw();
 </script>""".replace("__S__", json.dumps(D["surnames"], ensure_ascii=False, separators=(",", ":"))).replace("__FAM__", json.dumps(FAMILY_SURNAMES, ensure_ascii=False))
@@ -415,6 +426,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <li><a href="../rod/">Род</a>: прямая линия, ветви и нерешённые вопросы.</li>
 <li><a href="../tree/">Древо</a> и <a href="../people/">справочник</a>: {len(people)} персон с источниками.</li>
 <li><a href="../places/">Населённые пункты</a>: {tot['households']} дворов ревизии 1850 года со ссылками на сканы.</li>
+<li><a href="../persons/">Жители</a>: страница каждого человека из базы с фактами и документами.</li>
 <li><a href="../surnames/">Фамилии</a>: {tot['surnames']} фамилий Краснополья и округи.</li>
 <li><a href="../sources/">Источники</a>: архивы, шифры и состояние разбора.</li>
 </ul>
@@ -424,8 +436,9 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>Кроме прямых предков в базу вносятся все жители села. Соседи, сваты и крёстные помогают различать однофамильцев и находить семью после переселения.</p>
 <h2>Материалы</h2>
 <p><a class="btn l" href="../osyshnye-v7.ged" download>Скачать древо, GEDCOM 7.0</a></p>
-<p>Полная база жителей ({num(tot['persons'])} персон) ведётся в webtrees. Сейчас она закрыта: идёт проверка чтения фамилий. Доступ родственникам и исследователям можно получить у автора.</p>
+<p>Рабочая база жителей ({num(tot['persons'])} персон) ведётся в webtrees, вход для участников исследования. На сайте те же люди открыты в разделе <a href="../persons/">«Жители»</a>.</p>
 <h2>Как помочь</h2>
 <p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, напишите исследователю. Особенно нужны метрические записи Краснянки 1880–1890-х годов и скан присяги 1762 года.</p>
 </div></div></section>"""
     write("about/index.html", page("../", "about", "Об исследовании — Род Осышных", about))
+    build_persons.build(SITE, page, num)

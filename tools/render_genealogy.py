@@ -793,7 +793,7 @@ function draw(){
   const tg=el.querySelector(".tg");
   if(tg)tg.onclick=e=>{e.stopPropagation();const pid=+el.dataset.pid;
    if(folded.has(pid))folded.delete(pid);else folded.add(pid);draw();};});
- $("#cnt").textContent=D.people.length+" персон";
+ $("#cnt").textContent=D.people.length+" чел.";
  return L;}
 let FOCUS=null;
 // --- зум/пан ---

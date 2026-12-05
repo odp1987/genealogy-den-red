@@ -4,7 +4,7 @@
 
 | Файл | Что это |
 |---|---|
-| `trees/Осышные.ged` | Источник древа, GEDCOM 7.0: 83 персоны, 21 семья. Байт-в-байт совпадает с `site/osyshnye-v7.ged` — той копией, что отдаётся кнопкой «⬇ GEDCOM». |
+| `trees/Осышные.ged` | Источник древа, GEDCOM 7.0: 84 персоны, 21 семья. Байт-в-байт совпадает с `site/osyshnye-v7.ged` — той копией, что отдаётся кнопкой «⬇ GEDCOM». |
 | `trees/photos/Осышные/25.jpg` | Фото по папкам древ. |
 | `render_genealogy.py` | GEDCOM → `site/people/index.html` (справочник рода) + `site/tree/index.html` (классическое древо); в конце вызывает `build_pages.py`. Данные и GEDCOM вшиваются в HTML (base64), внешних CDN нет, сайт работает офлайн. |
 | `build_pages.py` | Страницы сайта: главная, `rod/`, `places/` (+ `krasnopolye/`, `krasnyanka/`), `surnames/`, `sources/`, `about/` и общий стиль `assets/site.css`. Тексты и вёрстка правятся здесь. |

@@ -70,4 +70,14 @@ table.t tbody tr:hover td{background:#faf5ea}
 .prose{max-width:800px}.prose p{margin:0 0 14px}.prose h2{margin:34px 0 10px;font-size:26px}.prose ul{padding-left:22px;margin:0 0 14px}.prose li{margin:5px 0}
 footer{background:#23201b;color:#bfb49f;padding:34px 0;font-size:14px}footer a{color:#e3d9c6}
 footer .fg{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.box h3{font:600 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.box ul{list-style:none;margin:0;padding:0}.box li{padding:5px 0;border-bottom:1px dotted var(--line);font-size:15px}.box li:last-child{border:0}
+.yr{color:var(--dim);font-size:13.5px;white-space:nowrap}
+table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .ev{font-weight:600}.facts .pl{color:var(--dim);font-size:14px}
+.cite{margin-top:6px;font-size:14px;color:#4a453c;background:#f3ecdc;border-left:3px solid var(--acc);padding:6px 10px;border-radius:0 6px 6px 0}
+.cite q{font-style:italic;quotes:"«" "»"}.cite a{white-space:nowrap;font-weight:600}
+.phead .aka{font-size:14.5px;color:#cfc4ae;margin-top:6px}
 @media(max-width:640px){body{font-size:15.5px}.wrap{padding:0 16px}.hero{padding:40px 0 36px}section{padding:38px 0}.bar{grid-template-columns:110px 1fr 40px}.hide-s{display:none}}

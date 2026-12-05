@@ -111,9 +111,11 @@ def yr(s):
     m = re.search(r"\d{4}", s or "")
     return m.group(0) if m else ""
 def years(p):
+    if p.get("researcher"): return "исследователь"
     a, b = yr(p["birt"]), yr(p["deat"])
     return f"{a}–{b}" if a and b else f"р. {a}" if a else f"ум. {b}" if b else ""
 def full_name(p):
+    if p.get("living"): return p["name"]
     return (p["givn"] + " " + p["last"]).strip() if p.get("givn") else p["name"]
 def num(n):
     return f"{n:,}".replace(",", " ")
@@ -149,7 +151,7 @@ def page(root, active, title, body, script=""):
 
 def direct_line(people):
     P = {p["id"]: p for p in people}
-    start = next((p for p in people if p["name"].startswith("Денис") and "Осышн" in p["last"]), None)
+    start = next((p for p in people if p.get("researcher")), None)
     chain, cur = [], start
     while cur:
         chain.append(cur)
@@ -211,7 +213,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
 <div class="stats">
 <div><b>{len(chain)}</b><span>поколений прямой линии</span></div>
-<div><b>{len(people)}</b><span>персоны в древе рода</span></div>
+<div><b>{len(people)}</b><span>человека в древе рода</span></div>
 <div><b>{num(tot['persons'])}</b><span>жителей в базе</span></div>
 <div><b>{tot['households']}</b><span>дворов ревизии 1850 г.</span></div>
 <div><b>{tot['surnames']}</b><span>фамилий</span></div>
@@ -256,6 +258,7 @@ def build(trees, SITE, TREES_DIR):
     for b, ps in sorted(branches.items(), key=lambda x: -len(x[1])):
         ys = sorted(int(yr(p["birt"])) for p in ps if yr(p["birt"]))
         pls = sorted({x for p in ps for x in (p["place"] or "").split(" / ") if x})
+        if b == 'прочее' and all(p.get('living') for p in ps): continue
         bcards.append(f'<a class="card" href="../people/?br={urllib.parse.quote(b)}"><div class="meta">{len(ps)} чел.{f" · {ys[0]}–{ys[-1]}" if ys else ""}</div>'
                       f'<h3>{E(b)}</h3><p>{E(", ".join(pls)) if pls else "места уточняются"}</p></a>')
     rod = f"""
@@ -366,7 +369,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
     write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
 
     # ---------- Мунино
-    mun_people = [p for p in people if "Мунино" in (p["place"] or "")]
+    mun_people = [p for p in people if "Мунино" in (p["place"] or "") and not p.get("living")]
     mrows = "".join(f'<tr><td><b>{E(full_name(p))}</b></td><td>{E(years(p))}</td><td>{E(first_sentences(p["note"], 1, 200))}</td></tr>'
                     for p in sorted(mun_people, key=lambda p: yr(p["birt"]) or "9999"))
     mun = f"""
@@ -376,7 +379,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <section><div class="wrap"><div class="grid g2">
 <div class="prose"><h2 style="margin-top:0">Осышные в Мунино</h2>
 <p>Пётр Ефимович Осышный после службы на Балтийском флоте и работы в Новокуйбышевске вернулся в Заволжье: с 1974 года парторг совхоза «Краснянский», с 1982 года жил в Мунино и работал экономистом.</p>
-<p>В Мунино жили его сын Павел Петрович, учитель физики и информатики Мунинской школы, и внуки Денис и Дарья.</p>
+<p>В Мунино жили и следующие поколения семьи: дети и внуки Петра Ефимовича. Сведения о живущих людях на сайте не публикуются.</p>
 <p>На сельском кладбище похоронены Пётр Ефимович Осышный, его жена Валентина Николаевна Осышная (урождённая Зюба) и её мать Александра Ефимовна Зюба (урождённая Шпак). Сведения записаны со слов семьи.</p></div>
 <div><h2>Сайт села</h2><p class="sec-sub">История Мунино подробно рассказана на отдельном сайте, который ведёт Денис Осышный.</p>
 <a class="card" href="https://munino.ru/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">munino.ru ↗</h3><p>«Мунино — село, которое мы помним и любим».</p></a>
@@ -463,6 +466,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p><a class="btn l" href="../osyshnye-v7.ged" download>Скачать древо, GEDCOM 7.0</a></p>
 <p>Рабочая база жителей ({num(tot['persons'])} персон) ведётся в webtrees, вход для участников исследования. На сайте те же люди открыты в разделе <a href="../persons/">«Жители»</a>.</p>
 <h2>Как помочь</h2>
+<p>Сведения о живущих людях на сайте не публикуются: в древе они показаны без имён и дат.</p>
 <p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, напишите исследователю. Особенно нужны метрические записи Краснянки 1880–1890-х годов и скан присяги 1762 года.</p>
 </div></div></section>"""
     write("about/index.html", page("../", "about", "Об исследовании — Род Осышных", about))

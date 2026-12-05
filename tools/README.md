@@ -4,7 +4,7 @@
 
 | Файл | Что это |
 |---|---|
-| `trees/Осышные.ged` | Источник древа, GEDCOM 7.0: 84 персоны, 21 семья. Байт-в-байт совпадает с `site/osyshnye-v7.ged` — той копией, что отдаётся кнопкой «⬇ GEDCOM». |
+| `trees/Осышные.ged` | Источник древа, GEDCOM 7.0: 84 персоны, 21 семья. Открытая копия без сведений о живущих — `site/osyshnye-v7.ged`, её отдаёт кнопка «⬇ GEDCOM». |
 | `trees/photos/Осышные/25.jpg` | Фото по папкам древ. |
 | `render_genealogy.py` | GEDCOM → `site/people/index.html` (справочник рода) + `site/tree/index.html` (классическое древо); в конце вызывает `build_pages.py`. Данные и GEDCOM вшиваются в HTML (base64), внешних CDN нет, сайт работает офлайн. |
 | `build_pages.py` | Страницы сайта: главная, `rod/`, `places/` (+ `krasnopolye/`, `krasnyanka/`), `surnames/`, `sources/`, `about/` и общий стиль `assets/site.css`. Тексты и вёрстка правятся здесь. |
@@ -17,5 +17,5 @@
 python3 -m venv venv && venv/bin/pip install -r tools/requirements.txt
 venv/bin/python tools/render_genealogy.py
 ```
-Выход: все страницы в `site/` (скрипт печатает `OK:` для каждой). Файл `site/osyshnye-v7.ged` скрипт не пишет: после правки древа скопируйте `tools/trees/Осышные.ged` → `site/osyshnye-v7.ged` руками.
+Выход: все страницы в `site/` (скрипт печатает `OK:` для каждой). Файл `site/osyshnye-v7.ged` скрипт пишет сам: это открытая выгрузка, записи живущих людей в ней заменены заглушкой (см. `docs/CLAUDE.md`).
 

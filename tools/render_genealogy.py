@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """render_genealogy.py — GEDCOM → JSON → статичная интерактивная страница.
 Без CDN, работает офлайн. Запуск из корня репозитория: python3 tools/render_genealogy.py [путь/index.html]"""
+import urllib.parse
 import json, html, re, sys
 from pathlib import Path
 
@@ -10,7 +11,12 @@ from gedcom.element.individual import IndividualElement
 from gedcom.element.family import FamilyElement
 
 REPO = Path(__file__).resolve().parent.parent
-OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "site" / "index.html"
+# Аргумент — корень сайта (или путь к его index.html, как раньше). Справочник пишется в people/, древо — в tree/,
+# остальные страницы (главная, род, населённые пункты, фамилии, источники) собирает build_pages.py.
+_arg = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else REPO / "site"
+SITE = _arg.parent if _arg.suffix == ".html" else _arg
+OUT = SITE / "people" / "index.html"
+OUT.parent.mkdir(parents=True, exist_ok=True)
 TREES_DIR = Path(__file__).resolve().parent / "trees"
 
 PLACE_RES = [
@@ -19,6 +25,20 @@ PLACE_RES = [
     ("Мунино", "Мунино"), ("Саратов", "Саратов"), ("Новорепное", "Новорепно"),
     ("Орлов-Гай", "Орлов-?Гай"), ("Антоновка", "Антоновк"), ("Казахстан", "Казахстан"),
 ]
+# Сканы ревизских сказок на Яндекс.Диске семьи: плёнка FamilySearch -> папка.
+SCAN_BASE = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/Ахтырка и Сумская Волость/Краснополье/Краснополье_РС/"
+SCAN_DIRS = {
+    "005681995": "005681995 - 4 РС Краснополье", "103551275": "103551275 - 5 РС Краснополье",
+    "103552821": "103552821 - 6 РС Краснополье", "103762444": "103762444 - 7 РС Краснополье",
+    "005681981": "005681981 - 8 РС Краснополье 1835", "103500928": "103500928 - 9 РС Краснополье",
+}
+def src_url(src):
+    """Ссылка на скан, если источник назван как «... FS <плёнка>, ... кадр <NNNNN>)»."""
+    m = re.search(r"FS (\d{9})\b.*?кадр (\d{5})", src or "")
+    if not m or m.group(1) not in SCAN_DIRS: return ""
+    path = SCAN_BASE + SCAN_DIRS[m.group(1)] + "/" + m.group(1) + "_" + m.group(2) + ".jpg"
+    return urllib.parse.quote(path, safe=":/")
+
 def place_of(note):
     hits=[n for n,rx in PLACE_RES if re.search(rx,note or "")]
     return hits[0] if len(hits)==1 else (" / ".join(hits) if hits else "")
@@ -37,10 +57,14 @@ def parse_ged(ged_path):
             name = ""
             birt = deat = ""
             notes, srcs, branch = [], [], ""
+            givn = ""
             for c in el.get_child_elements():
                 t = c.get_tag()
                 v = (c.get_value() or "").strip()
-                if t == "NAME": name = v.replace("/", "").strip()
+                if t == "NAME":
+                    name = v.replace("/", "").strip()
+                    for d in c.get_child_elements():
+                        if d.get_tag() == "GIVN": givn = (d.get_value() or "").strip()
                 elif t == "BIRT":
                     for d in c.get_child_elements():
                         if d.get_tag() == "DATE": birt = d.get_value() or ""
@@ -54,7 +78,7 @@ def parse_ged(ged_path):
             m = re.match(r"(.+?)\s+(\S+)$", name)
             last = m.group(2).strip("()") if m else ""
             first = m.group(1) if m else name
-            people.append(dict(ptr=ptr, first=first, last=last, name=name,
+            people.append(dict(ptr=ptr, first=first, last=last, name=name, givn=givn,
                                birt=birt, deat=deat, note=" ".join(notes),
                                srcs=srcs, branch=branch))
         elif tag == "FAM":
@@ -86,9 +110,9 @@ def parse_ged(ged_path):
     data = []
     for i, pp in enumerate(people):
         data.append(dict(
-            id=i + 1, name=pp["name"], last=pp["last"],
+            id=i + 1, name=pp["name"], last=pp["last"], givn=pp["givn"], ptr=pp["ptr"].strip("@"),
             birt=pp["birt"], deat=pp["deat"], note=pp["note"],
-            srcs=pp["srcs"], branch=pp["branch"] or "прочее",
+            srcs=pp["srcs"], srcu=[src_url(x) for x in pp["srcs"]], branch=pp["branch"] or "прочее",
         place=place_of(pp["note"]),
             parents=[x + 1 for x in parents_of.get(i, []) if x is not None],
             spouses=sorted(x + 1 for x in spouses.get(i, [])),
@@ -101,7 +125,7 @@ def parse_ged(ged_path):
         for f in sorted(phdir.iterdir()):
             m = re.match(r"^(\d+)(?:_|\.)", f.name)
             if m and f.suffix.lower() in (".jpg",".jpeg",".png",".webp",".gif"):
-                ph.setdefault(int(m.group(1)), []).append("photos/"+ged_path.stem+"/"+f.name)
+                ph.setdefault(int(m.group(1)), []).append("../photos/"+ged_path.stem+"/"+f.name)
     return dict(people=data, branches=branches, places=places, ph=ph)
 
 trees = {}
@@ -114,13 +138,15 @@ payload = json.dumps(trees, ensure_ascii=False)
 TPL = """<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes">
-<title>Род Осышных — интерактивное древо</title>
+<title>Справочник рода — Род Осышных</title>
 <style>
-:root{--bg:#14181f;--card:#1e242e;--line:#3a4353;--tx:#e8ecf3;--dim:#93a0b4;--acc:#e8b34b}
+:root{--bg:#f6f1e6;--card:#fffdf8;--line:#ddd2bd;--tx:#23201b;--dim:#6f685b;--acc:#8c3b2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
-header{padding:18px 24px;border-bottom:1px solid var(--line)}
-h1{margin:0 0 4px;font-size:22px}.sub{color:var(--dim);font-size:13px}
+__NAVCSS__
+header.ph{padding:22px 24px 14px}
+h1{margin:0 0 4px;font:600 28px/1.2 Georgia,"PT Serif","Times New Roman",serif}.sub{color:var(--dim);font-size:13px}
 #bar{display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+select{max-width:100%}
 input,select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
 input{flex:1;min-width:220px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:20px 24px}
@@ -128,14 +154,15 @@ input{flex:1;min-width:220px}
 .pc:hover{border-color:var(--acc)}
 .pc .nm{font-weight:600}
 .pc .yr{color:var(--dim);font-size:13px}
-.pc .br{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:99px;background:#2b3547;color:var(--acc)}
+.pc .br{display:inline-block;margin-top:6px;font-size:11px;padding:2px 8px;border-radius:99px;background:#efe6d3;color:var(--acc)}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
 #mbox{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px;padding-top:14px;position:relative;-webkit-overflow-scrolling:touch}
 #mbox{position:relative}
 #mbox h2{margin-top:0}
-#mbox .x{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--tx);font-size:26px;line-height:1;padding:10px 14px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);border-radius:10px;z-index:2}
+#mbox .x{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--tx);font-size:26px;line-height:1;padding:10px 14px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:#efe6d3;border-radius:10px;z-index:2}
 .rellist{margin:6px 0}.rellist a{color:var(--acc);cursor:pointer;text-decoration:none;margin-right:10px}
-.tag{display:inline-block;background:#2b3547;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;color:var(--dim)}
+a.tag{text-decoration:none;color:var(--acc)}a.tag:hover{text-decoration:underline}
+.tag{display:inline-block;background:#efe6d3;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;color:var(--dim)}
 #stats{color:var(--dim);font-size:13px;padding:0 24px}
 .pc{position:relative}
 .pthumb{position:absolute;top:10px;right:10px;width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
@@ -169,10 +196,10 @@ input{flex:1;min-width:220px}
 .tg{cursor:pointer;color:var(--dim);border:none;background:none;font-size:13px;width:16px;text-align:left;padding:0}
 .tnode.root{border-color:var(--acc)}
 /* ===== Панорамное древо (MyHeritage-style) ===== */
-#pan{display:none;position:relative;height:calc(100vh - 160px);min-height:420px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(1200px 600px at 50% 40%,#1a2029 0%,var(--bg) 70%)}
+#pan{display:none;position:relative;height:calc(100vh - 160px);min-height:420px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(1200px 600px at 50% 40%,#fffdf8 0%,var(--bg) 70%)}
 
 .pancard{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:.2s}
-.pancard:hover{border-color:var(--acc);box-shadow:0 3px 12px rgba(232,179,75,.2)}
+.pancard:hover{border-color:var(--acc);box-shadow:0 3px 12px rgba(140,59,42,.18)}
 .pancard.focus{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .pc-hd{display:flex;gap:10px;align-items:center;padding:10px 12px}
 .pc-ph{width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:none}
@@ -205,20 +232,21 @@ input{flex:1;min-width:220px}
 #panSearch{min-width:160px;flex:none;width:200px;flex:0 0 auto}
 #side{position:fixed;top:0;right:-440px;width:410px;max-width:94vw;height:100%;background:var(--card);border-left:1px solid var(--line);z-index:30;transition:right .3s ease;overflow:auto;padding:18px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
 #side.open{right:0}
-#side .x{position:sticky;top:0;float:right;cursor:pointer;color:var(--tx);font-size:24px;padding:8px 14px;background:rgba(0,0,0,.35);border-radius:10px;z-index:2}
+#side .x{position:sticky;top:0;float:right;cursor:pointer;color:var(--tx);font-size:24px;padding:8px 14px;background:#efe6d3;border-radius:10px;z-index:2}
 #side h2{margin-top:0}
 #sideMask{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:25}
 #sideMask.open{display:block}
 </style></head><body>
-<header><h1>🌳 Род Осышных и примыкаемые линии</h1>
-<div class="sub">Объединение источников: РС 1858/1850 (документальные якоря) · Родословная 2006 (даты предварительные) · переписка семьи. Обновлено 17.09.2026.</div></header>
+__NAV__
+<header class="ph"><h1>Справочник рода</h1>
+<div class="sub">Все персоны древа: карточки с источниками, фильтры по ветвям и населённым пунктам. РС 1782–1858 — документальная основа, Родословная 2006 — даты предварительные.</div></header>
 <div id="bar">
 <input id="q" placeholder="Поиск: фамилия, имя, годы…">
 <select id="br"><option value="">Все ветви</option></select>
 <select id="pl"><option value="">Все НП</option></select>
 <select id="treeSel" title="Параллельные деревья"></select>
 <button class="tbtn" id="tabPan" title="Панорамное древо: фокус-персона, предки слева, потомки справа">🗺 Панорама</button><button class="tbtn" id="tabGraph" title="Графическое древо с линиями">🖼 Граф</button><button class="tbtn" id="tabTree" title="Показать древо">🌳 Древо</button><button class="tbtn" id="tabList">☰ Список</button>
-<span id="stats"></span><a href="/tree/" title="Классическое древо в стиле MyHeritage: панорама, зум, фокус на персоне" style="margin-left:auto;color:#fff;background:var(--acc);font-size:13px;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600">🌳 Классическое древо</a><a id="dl" title="Файл стандарта GEDCOM 7.0 для Gramps/MyHeritage" style="color:var(--acc);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px">⬇ GEDCOM (7.0)</a></div>
+<span id="stats"></span><a href="../tree/" title="Классическое древо в стиле MyHeritage: панорама, зум, фокус на персоне" style="margin-left:auto;color:#fff;background:var(--acc);font-size:13px;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600">🌳 Классическое древо</a><a id="dl" title="Файл стандарта GEDCOM 7.0 для Gramps/MyHeritage" style="color:var(--acc);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px">⬇ GEDCOM (7.0)</a></div>
 <div id="graph"></div>
 <div id="pan"><div id="panbar"><input id="panSearch" placeholder="Поиск и прыжок…" list="panList"><datalist id="panList"></datalist><button class="tbtn" id="panFit" title="Показать всё древо">⤢ Всё древо</button><button class="tbtn" id="panHome" title="Начальная персона">🏠 Начальная</button><span class="glabel">тяни мышью/пальцем · колесо/щипок — зум · клик по карточке — центр · имя — детали</span></div><div id="panWrap"><svg id="panSvg"></svg><div id="panCards"></div></div></div>
 <div id="sideMask" onclick="sideClose()"></div><div id="side"></div>
@@ -243,9 +271,10 @@ function cards(){
   const d=document.createElement("div");d.className="pc";
   const ph=(D.ph||{})[p.id]||[];
   const thumb=ph.length?`<img class="pthumb" src="${esc(ph[0])}" alt="" loading="lazy">`:"";
-  d.innerHTML=`${thumb}<div class="nm">${esc(p.name)}</div><div class="yr">${yrs(p)}</div><span class="br">${esc(p.branch)}</span>${p.place?` <span class="br" style="color:#7ec8e3">📍 ${esc(p.place)}</span>`:""}${ph.length>1?` <span class="br" style="color:#7ec8e3">📷 ${ph.length}</span>`:""}`;
+  d.innerHTML=`${thumb}<div class="nm">${esc(p.name)}</div><div class="yr">${yrs(p)}</div><span class="br">${esc(p.branch)}</span>${p.place?` <span class="br" style="color:#2f5d50">📍 ${esc(p.place)}</span>`:""}${ph.length>1?` <span class="br" style="color:#2f5d50">📷 ${ph.length}</span>`:""}`;
   d.onclick=()=>show(p.id-1);g.appendChild(d);}
  $("#stats").textContent=n+" чел.";}
+function srcTag(s,u){return u?`<a class="tag" href="${esc(u)}" target="_blank" rel="noopener" title="Открыть скан">📚 ${esc(s)} ↗</a>`:`<span class="tag">📚 ${esc(s)}</span>`;}
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function show(i){
  const p=D.people[i];
@@ -257,7 +286,7 @@ function show(i){
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
  ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
- <div>${p.srcs.map(s=>`<span class="tag">📚 ${esc(s)}</span>`).join("")}
+ <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
  $("#modal").style.display="flex";}
 function children(i){return D.people.filter(p=>p.parents.includes(i+1)).map(p=>p.id-1);}
@@ -267,6 +296,7 @@ document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="
 $("#q").oninput=e=>{F.q=e.target.value.toLowerCase().trim();cards();};
 const sel=$("#br");D.branches.forEach(b=>{const o=document.createElement("option");o.textContent=b;sel.appendChild(o);});
 sel.onchange=e=>{F.br=e.target.value;cards();};
+{const b0=new URLSearchParams(location.search).get("br");if(b0&&D.branches.includes(b0)){sel.value=b0;F.br=b0;}}
 const plSel=$("#pl");
 function fillPlaces(){plSel.innerHTML='<option value="">Все НП</option>';D.places.forEach(x=>{const o=document.createElement("option");o.textContent=x;plSel.appendChild(o);});}
 fillPlaces();
@@ -475,7 +505,7 @@ function sideShow(i){
  ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
- <div>${p.srcs.map(s=>`<span class="tag">📚 ${esc(s)}</span>`).join("")}
+ <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
  $("#side").classList.add("open");$("#sideMask").classList.add("open");
 }
@@ -658,11 +688,12 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){modalClose();sideCl
 
 import base64
 geds={name: base64.b64encode((TREES_DIR/(name+".ged")).read_bytes()).decode() for name in trees}
-OUT.write_text(TPL.replace("__DATA__", payload).replace("__GEDS__", json.dumps(geds)), encoding="utf-8")
+import build_pages
+OUT.write_text(TPL.replace("__NAVCSS__", build_pages.NAV_CSS).replace("__NAV__", build_pages.nav("../", "people")).replace("__DATA__", payload).replace("__GEDS__", json.dumps(geds)), encoding="utf-8")
 print(f"OK: {OUT} ({OUT.stat().st_size} bytes), trees={list(trees)}")
 
 # ===== Страница интерактивного древа в стиле MyHeritage (светлая тема) =====
-TREE_OUT = OUT.parent / "tree" / "index.html"
+TREE_OUT = SITE / "tree" / "index.html"
 TREE_OUT.parent.mkdir(parents=True, exist_ok=True)
 tname = "osyshnye-v7" if "osyshnye-v7" in trees else list(trees)[0]
 tdata = trees[tname]
@@ -671,10 +702,10 @@ TREE_TPL = r'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes">
 <title>Род Осышных — классическое древо</title>
 <style>
-:root{--bg:#f7f8fa;--card:#ffffff;--line:#dfe3ea;--tx:#2b3444;--dim:#7a8598;--acc:#0e7490;--accSoft:#e0f2f7}
+:root{--bg:#f6f1e6;--card:#fffdf8;--line:#ddd2bd;--tx:#23201b;--dim:#6f685b;--acc:#8c3b2a;--accSoft:#efe6d3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
 #top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 16px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
-h1{margin:0;font-size:18px;font-weight:650}
+h1{margin:0;font:600 19px Georgia,"PT Serif",serif}
 a.home{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff}
 #q{background:#fff;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;width:220px}
 .btn{cursor:pointer;background:#fff;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px}
@@ -684,15 +715,15 @@ a.home{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var
 #stage.drag{cursor:grabbing}
 #wrap{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
 #lines,#hits{position:absolute;top:0;left:0;overflow:visible}
-#lines path{fill:none;stroke:#c7cdd8;stroke-width:1.6}
+#lines path{fill:none;stroke:#c9bca2;stroke-width:1.6}
 #lines path.sp{stroke:var(--acc);stroke-dasharray:5 4;stroke-width:1.4}
 .tcard{position:absolute;width:170px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:0 1px 3px rgba(20,30,50,.08);transition:box-shadow .15s,border-color .15s}
-.tcard:hover{border-color:var(--acc);box-shadow:0 3px 10px rgba(14,116,144,.18)}
+.tcard:hover{border-color:var(--acc);box-shadow:0 3px 10px rgba(140,59,42,.18)}
 .tcard.focus{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .tcard.dim{opacity:.85}
 .tcard .hd{display:flex;gap:9px;align-items:center}
 .tcard img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid var(--line);flex:none;background:#eef1f5}
-.tcard .ph0{width:44px;height:44px;border-radius:50%;flex:none;background:var(--accSoft) center/26px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a8bfca'%3Epath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4.5V20h14v-1.5c0-2.5-3-4.5-7-4.5z'/%3E/svg%3E")}
+.tcard .ph0{width:44px;height:44px;border-radius:50%;flex:none;background:var(--accSoft) center/26px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23bfae8f'%3Epath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-7 2-7 4.5V20h14v-1.5c0-2.5-3-4.5-7-4.5z'/%3E/svg%3E")}
 .tcard .nm{font-weight:600;font-size:13px;line-height:1.25}
 .tcard .yr{color:var(--dim);font-size:11px}
 .tg{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--acc);font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -713,8 +744,8 @@ a.home{color:var(--acc);text-decoration:none;font-size:14px;border:1px solid var
 #zoom .btn{width:40px;height:40px;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}
 </style></head><body>
 <div id="top">
- <a class="home" href="/">← К справочнику</a>
- <h1>🌳 Род Осышных — классическое древо</h1>
+ <a class="home" href="../">← Род Осышных</a>
+ <h1>Древо</h1>
  <input id="q" placeholder="Поиск: имя, годы…" list="ql"><datalist id="ql"></datalist>
  <button class="btn" id="fit">⤢ Всё древо</button>
  <span id="cnt"></span>
@@ -728,7 +759,7 @@ const D=__DATA__;
 const $=s=>document.querySelector(s);
 const esc=s=>(s||"").replace(/[&<>"&]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ph=id=>(D.ph||{})[id]||[];
-const PH="/"; // фото лежат в корне сайта (/photos/...), абсолютный путь от /tree/
+const PH=""; // фото лежат в корне сайта (/photos/...), абсолютный путь от /tree/
 function yrs(p){const a=(p.birt.match(/\d{4}/)||[])[0]||"",b=(p.deat.match(/\d{4}/)||[])[0]||"";
  return a? b? a+"–"+b : "р. "+a : b? "† "+b : "";}
 const kidsOf=id=>D.people.filter(p=>p.parents.includes(id)).map(p=>p.id);
@@ -793,7 +824,7 @@ function draw(){
   const tg=el.querySelector(".tg");
   if(tg)tg.onclick=e=>{e.stopPropagation();const pid=+el.dataset.pid;
    if(folded.has(pid))folded.delete(pid);else folded.add(pid);draw();};});
- $("#cnt").textContent="58 персон";
+ $("#cnt").textContent=D.people.length+" чел.";
  return L;}
 let FOCUS=null;
 // --- зум/пан ---
@@ -851,6 +882,7 @@ function sideShow(i){const p=D.people[i-1];
   </div>
   ${nav(p.parents,"Родители")}${nav(p.spouses,"Супруг(и)")}${nav(kidsOf(p.id),"Дети")}
   ${p.note?`<p style="color:var(--dim);font-size:13px;overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
+  ${(p.srcs||[]).length?`<div style="margin:8px 0;font-size:12px"><b style="color:var(--dim)">Источники</b>`+p.srcs.map((x,k)=>{const u=(p.srcu||[])[k];return `<div style="margin:3px 0;overflow-wrap:anywhere">📚 `+(u?`<a href="${esc(u)}" target="_blank" rel="noopener" title="Открыть скан">${esc(x)} ↗</a>`:esc(x))+`</div>`;}).join("")+`</div>`:""}
   <div style="color:var(--dim);font-size:12px">Ветвь: ${esc(p.branch)}${p.place?" · 📍 "+esc(p.place):""}</div>`;
  $("#side").classList.add("open");$("#mask").classList.add("open");}
 window.navTo=j=>{focus(j,true);};
@@ -873,3 +905,5 @@ requestAnimationFrame(()=>{const r=$("#stage").getBoundingClientRect();
 </script></body></html>'''
 TREE_OUT.write_text(TREE_TPL.replace("__DATA__", json.dumps(tdata, ensure_ascii=False)), encoding="utf-8")
 print(f"OK: {TREE_OUT} ({TREE_OUT.stat().st_size} bytes)")
+
+build_pages.build(trees, SITE, TREES_DIR)

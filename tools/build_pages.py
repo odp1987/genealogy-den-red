@@ -13,7 +13,7 @@ SCAN_FOLDER = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A"
 E = html.escape
 
 MENU = [("rod/", "rod", "Род"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
-        ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("surnames/", "surnames", "Фамилии"),
+        ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("families/", "families", "Семьи"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
 
 NAV_CSS = """.nav{background:#23201b;color:#f3ead9}
@@ -226,6 +226,9 @@ def build(trees, SITE, TREES_DIR):
     tname = "Осышные" if "Осышные" in trees else list(trees)[0]
     T = trees[tname]; people = T["people"]
     D = json.loads(DATA.read_text(encoding="utf-8"))
+    import build_families
+    FM = build_families.family_map()
+    for h_ in D["households"]: h_.append(FM.get(h_[10], ""))   # h[11] — код семьи для ссылки на древо
     for s_ in D["sources"]:   # служебные пометки о том, кто индексировал, на сайт не выводим
         for f_ in ("status", "desc"): s_[f_] = re.sub(r"\s*\([^)]*Claude[^)]*\)|\s*\(Денис \+ Claude\)", "", s_[f_] or "")
     tot = D["totals"]; PL = D["places"]
@@ -392,7 +395,7 @@ let lim=60;
 function draw(){const q=$("#q").value.trim().toLowerCase(),pl=$("#pl").value,mv=$("#mv").value;
  const r=H.filter(h=>(!pl||h[0]===pl)&&(!mv||h[8].startsWith(mv))&&(!q||(h[3]+" "+h[5]).toLowerCase().includes(q)));
  $("#cnt").textContent="Найдено дворов: "+r.length;
- $("#hh tbody").innerHTML=r.slice(0,lim).map(h=>`<tr><td>${esc(h[2])}</td><td><a href="../../persons/${h[10]}.html"><b>${esc(h[3])}</b></a>${h[4]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''} ${esc(h[5])}${h[1]?`<br><span class="pill">${esc(h[1])}</span>`:''}</td><td class="hide-s">${esc(h[0])}</td><td class="num">${h[6]}</td><td class="num">${h[7]}</td><td class="hide-s">${h[8]?`<span class="pill g">${esc(h[8])}</span>`:''}</td><td>${h[9]?`<a href="${SC+encodeURIComponent(h[9])}.jpg" target="_blank" rel="noopener">кадр ${h[9].slice(-5)} ↗</a>`:''}</td></tr>`).join("");
+ $("#hh tbody").innerHTML=r.slice(0,lim).map(h=>`<tr><td>${esc(h[2])}</td><td><a href="../../persons/${h[10]}.html"><b>${esc(h[3])}</b></a>${h[4]?'<span class="q" title="Чтение фамилии уточняется"> ?</span>':''} ${esc(h[5])}${h[1]?`<br><span class="pill">${esc(h[1])}</span>`:''}${h[11]?` · <a href="../../families/${h[11]}.html">древо семьи</a>`:''}</td><td class="hide-s">${esc(h[0])}</td><td class="num">${h[6]}</td><td class="num">${h[7]}</td><td class="hide-s">${h[8]?`<span class="pill g">${esc(h[8])}</span>`:''}</td><td>${h[9]?`<a href="${SC+encodeURIComponent(h[9])}.jpg" target="_blank" rel="noopener">кадр ${h[9].slice(-5)} ↗</a>`:''}</td></tr>`).join("");
  $("#more").innerHTML=r.length>lim?`<a class="btn l" href="#" id="mb">Показать ещё (${r.length-lim})</a>`:"";
  const mb=$("#mb");if(mb)mb.onclick=e=>{e.preventDefault();lim+=200;draw()};}
 ["q","pl","mv"].forEach(i=>$("#"+i).addEventListener("input",()=>{lim=60;draw()}));

@@ -77,6 +77,9 @@ def build(SITE, page, num):
         P[pid] = dict(id=pid, name=f"{given} {sur}".strip(), sur=sur, given=given, aka=aka, ys=ys, by=by, place=place,
                       q="(?)" in raw, famc=[ptr(x.val) for x in n.all("FAMC")], fams=[ptr(x.val) for x in n.all("FAMS")], n=n)
 
+    import build_families
+    FAM_OF = build_families.build(SITE, page, num, P, fam, obje, sour)
+
     def lab(pid):
         p = P.get(pid)
         return f'<li><a href="{pid}.html">{E(p["name"])}</a> <span class="yr">{E(p["ys"])}</span></li>' if p else ""
@@ -121,7 +124,7 @@ def build(SITE, page, num):
 {'<h2 style="margin-top:30px">Упоминания в других записях</h2>' + "".join(extra) if extra else ''}
 {'<h2 style="margin-top:30px">Заметки</h2>' + pnotes if pnotes else ''}
 </div><aside>{box("Родители", par)}{fb}{box("Братья и сёстры", sib)}
-<div class="box"><h3>Запись</h3><ul><li>Код в базе: {pid}</li><li><a href="../sources/">Об источниках</a></li></ul></div></aside></div></section>"""
+<div class="box"><h3>Запись</h3><ul>{f'<li><a href="../families/{FAM_OF[pid]}.html"><b>Древо семьи</b></a></li>' if pid in FAM_OF else ''}<li>Код в базе: {pid}</li><li><a href="../sources/">Об источниках</a></li></ul></div></aside></div></section>"""
         (out / f"{pid}.html").write_text(page("../", "persons", f"{p['name']} — жители Краснополья и округи", body), encoding="utf-8")
 
     idx = [[p["id"], p["name"], p["ys"], p["place"]] for p in sorted(P.values(), key=lambda p: (p["sur"].lower(), p["given"].lower(), p["by"]))]

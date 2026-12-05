@@ -104,6 +104,10 @@ table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .e
 .cite{margin-top:6px;font-size:14px;color:#4a453c;background:#f3ecdc;border-left:3px solid var(--acc);padding:6px 10px;border-radius:0 6px 6px 0}
 .cite q{font-style:italic;quotes:"«" "»"}.cite a{white-space:nowrap;font-weight:600}
 .phead .aka{font-size:14.5px;color:#cfc4ae;margin-top:6px}
+ul.hist{list-style:none;padding:0;margin:0 0 18px;border-left:2px solid var(--line)}
+ul.hist li{position:relative;padding:0 0 12px 22px;margin:0}
+ul.hist li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.hist-wrap{max-width:900px}.hist-wrap h3{font-size:21px;margin:26px 0 12px}.hist-wrap a{overflow-wrap:anywhere}
 @media(max-width:640px){body{font-size:15.5px}.wrap{padding:0 16px}.hero{padding:40px 0 36px}section{padding:38px 0}.bar{grid-template-columns:110px 1fr 40px}.hide-s{display:none}}
 """
 
@@ -111,9 +115,12 @@ def yr(s):
     m = re.search(r"\d{4}", s or "")
     return m.group(0) if m else ""
 def years(p):
+    if p.get("researcher"): return "исследователь"
     a, b = yr(p["birt"]), yr(p["deat"])
     return f"{a}–{b}" if a and b else f"р. {a}" if a else f"ум. {b}" if b else ""
 def full_name(p):
+    if p.get("living"): return p["name"]
+    if p.get("givn") and p["givn"].split()[-1] == p["last"]: return p["givn"]
     return (p["givn"] + " " + p["last"]).strip() if p.get("givn") else p["name"]
 def num(n):
     return f"{n:,}".replace(",", " ")
@@ -149,19 +156,69 @@ def page(root, active, title, body, script=""):
 
 def direct_line(people):
     P = {p["id"]: p for p in people}
-    start = next((p for p in people if p["name"].startswith("Денис") and "Осышн" in p["last"]), None)
+    start = next((p for p in people if p.get("researcher")), None)
     chain, cur = [], start
     while cur:
         chain.append(cur)
         cur = P.get(cur["parents"][0]) if cur["parents"] else None
     return chain[::-1]
 
+# (заголовок, регион, фамилии, ключ страницы, ветви древа)
 BACKLOG = [
-    ("с. Салтово", "Старополтавский район Волгоградской области", "Зюба, Шпак"),
-    ("с. Красный Яр", "Старополтавский район Волгоградской области", "Пономаревы, Новиковы"),
-    ("д. Щегловка", "Навлинский район Брянской области", "Толчановы, Бочаровы"),
-    ("ст. Гиагинская", "Республика Адыгея", "Маложиленко"),
+    ("с. Салтово", "Старополтавский район Волгоградской области", "Зюба, Шпак", "saltovo", ["Зюба", "Шпак"]),
+    ("с. Красный Яр", "Старополтавский район Волгоградской области", "Пономаревы, Новиковы", "krasny-yar", ["Пономаревы", "Новиковы"]),
+    ("д. Щегловка", "Навлинский район Брянской области", "Толчановы, Бочаровы", "shcheglovka", ["Толчановы"]),
+    ("ст. Гиагинская", "Республика Адыгея", "Маложиленко", "giaginskaya", ["Маложиленко"]),
+    ("с. Константиновское", "Александровский уезд Екатеринославской губернии", "Осычные, ушедшие из Краснополья в 1841 году", "konstantinovskoe", []),
+    ("с. Рясное и д. Закобылье", "Сумской слободской полк, ныне Сумская область", "ранняя история края, до 1720 года", "ryasnoe-zakobylye", []),
 ]
+PLACES_MD = Path(__file__).resolve().parent / "data" / "places"
+
+def md_inline(s):
+    s = E(s)
+    s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)            # ссылки на внутренние файлы — просто текст
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    s = re.sub(r"(?<![\"=>])(https?://[^\s<)]+)", r'<a href="\1" target="_blank" rel="noopener">\1</a>', s)
+    return s.replace("[проект", "[документы исследования")
+
+def history_html(key):
+    """Историческая справка из tools/data/places/<key>.md -> (заголовок, подзаголовок, html)."""
+    f = PLACES_MD / f"{key}.md"
+    if not f.exists(): return "", "", ""
+    lines = f.read_text(encoding="utf-8").split("\n")
+    title, sub = lines[0].lstrip("# ").strip(), ""
+    m = re.match(r"(.+?)\s*\((.+)\)\s*$", title)
+    if m and " — " not in title: title, sub = m.group(1), m.group(2)
+    title = re.sub(r"\s+—\s+краткая справка$", "", title)
+    out, skip, in_ul = [], False, False
+    def close():
+        nonlocal in_ul
+        if in_ul: out.append("</ul>"); in_ul = False
+    for ln in lines[1:]:
+        if ln.startswith("## "):
+            close(); skip = "не для публикации" in ln
+            if not skip: out.append(f"<h3>{md_inline(ln[3:])}</h3>")
+            continue
+        if skip or not ln.strip(): 
+            if not ln.strip(): close()
+            continue
+        ln = re.sub(r"^(Краткая историческая справка\.\s*)?Подготовлено \d\d\.\d\d\.\d{4}[^.]*\.\s*(У каждого факта указан источник;[^.]*\.\s*)?", "", ln).strip()
+        if not ln or "Claude" in ln: continue
+        if ln.startswith("- "):
+            if not in_ul: out.append('<ul class="hist">'); in_ul = True
+            out.append(f"<li>{md_inline(ln[2:])}</li>")
+        else:
+            close(); out.append(f"<p>{md_inline(ln)}</p>")
+    close()
+    return title, sub, "\n".join(out)
+
+def history_section(key, alt=False):
+    _, _, h = history_html(key)
+    if not h: return ""
+    return f"""<section{' class="alt"' if alt else ''} id="history"><div class="wrap"><h2>История</h2>
+<p class="sec-sub">Краткая справка. У каждого факта указан источник; пометка «документы исследования» означает ревизии, справки ЗАГС и семейные записи проекта.</p>
+<div class="prose hist-wrap">{h}</div></div></section>"""
 FAMILY_SURNAMES = ["Осычный", "Осичной", "Тарасенко", "Дзюбан", "Голиченко"]
 
 def build(trees, SITE, TREES_DIR):
@@ -169,6 +226,8 @@ def build(trees, SITE, TREES_DIR):
     tname = "Осышные" if "Осышные" in trees else list(trees)[0]
     T = trees[tname]; people = T["people"]
     D = json.loads(DATA.read_text(encoding="utf-8"))
+    for s_ in D["sources"]:   # служебные пометки о том, кто индексировал, на сайт не выводим
+        for f_ in ("status", "desc"): s_[f_] = re.sub(r"\s*\([^)]*Claude[^)]*\)|\s*\(Денис \+ Claude\)", "", s_[f_] or "")
     tot = D["totals"]; PL = D["places"]
     chain = direct_line(people)
     kp = PL["сл. Краснополье"]
@@ -211,7 +270,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
 <div class="stats">
 <div><b>{len(chain)}</b><span>поколений прямой линии</span></div>
-<div><b>{len(people)}</b><span>персоны в древе рода</span></div>
+<div><b>{len(people)}</b><span>человека в древе рода</span></div>
 <div><b>{num(tot['persons'])}</b><span>жителей в базе</span></div>
 <div><b>{tot['households']}</b><span>дворов ревизии 1850 г.</span></div>
 <div><b>{tot['surnames']}</b><span>фамилий</span></div>
@@ -235,8 +294,8 @@ def build(trees, SITE, TREES_DIR):
 <section><div class="wrap"><h2>Населённые пункты</h2>
 <p class="sec-sub">Исследуем не одну семью, а село целиком: кто жил рядом, какие были дворы, куда уходили переселенцы.</p>
 <div class="grid g4">{place_cards}</div>
-<h3 style="margin:34px 0 14px;font-size:21px">На очереди</h3>
-<div class="grid g4">{"".join(f'<div class="card todo"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>Фамилии: {E(c)}</p></div>' for a, b, c in BACKLOG)}</div>
+<h3 style="margin:34px 0 14px;font-size:21px">Связанные места и следующие на очереди</h3>
+<div class="grid g4">{"".join(f'<a class="card todo" href="places/{k}/"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>{E(c)}</p></a>' for a, b, c, k, _ in BACKLOG)}</div>
 </div></section>
 
 <section class="alt"><div class="wrap"><h2>Как ведётся исследование</h2>
@@ -256,6 +315,7 @@ def build(trees, SITE, TREES_DIR):
     for b, ps in sorted(branches.items(), key=lambda x: -len(x[1])):
         ys = sorted(int(yr(p["birt"])) for p in ps if yr(p["birt"]))
         pls = sorted({x for p in ps for x in (p["place"] or "").split(" / ") if x})
+        if b == 'прочее' and all(p.get('living') for p in ps): continue
         bcards.append(f'<a class="card" href="../people/?br={urllib.parse.quote(b)}"><div class="meta">{len(ps)} чел.{f" · {ys[0]}–{ys[-1]}" if ys else ""}</div>'
                       f'<h3>{E(b)}</h3><p>{E(", ".join(pls)) if pls else "места уточняются"}</p></a>')
     rod = f"""
@@ -285,8 +345,8 @@ def build(trees, SITE, TREES_DIR):
 <h2 style="margin-top:46px">Ревизия 1850 года по населённым пунктам</h2><p class="sec-sub">9-я ревизия, плёнка FamilySearch 103500928. Женщин в сказке меньше, потому что часть листов учитывает только мужской пол.</p>
 <div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th class="num">Жителей</th><th class="num">Мужчин</th><th class="num">Женщин</th><th class="num">Дворов</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
-<section class="alt"><div class="wrap"><h2>На очереди</h2><p class="sec-sub">Места, связанные с примыкающими ветвями рода. Исследование ещё не начато.</p>
-<div class="grid g4">{"".join(f'<div class="card todo"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>Фамилии: {E(c)}</p></div>' for a, b, c in BACKLOG)}</div></div></section>"""
+<section class="alt"><div class="wrap"><h2>Связанные места</h2><p class="sec-sub">Места примыкающих ветвей рода и ранней истории края. По каждому есть краткая историческая справка, подробное исследование впереди.</p>
+<div class="grid g4">{"".join(f'<a class="card todo" href="{k}/"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>{E(c)}</p></a>' for a, b, c, k, _ in BACKLOG)}</div></div></section>"""
     write("places/index.html", page("../", "places", "Населённые пункты — Род Осышных", places))
 
     # ---------- Краснополье
@@ -314,6 +374,7 @@ def build(trees, SITE, TREES_DIR):
 </div></div></section>
 <section class="alt"><div class="wrap"><h2>Источники по Краснополью</h2><p class="sec-sub">Что найдено и насколько разобрано.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th>Состояние</th></tr></thead><tbody>{src_rows}</tbody></table></div></div></section>
+{history_section("krasnopolye")}
 <section id="dvory"><div class="wrap"><h2>Дворы по ревизии 1850 года</h2>
 <p class="sec-sub">Все {tot['households']} дворов Краснополья и округи. Номер семьи взят из сказки, ссылка открывает скан листа.</p>
 <div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение ещё сверяется по соседним ревизиям: таких фамилий в очереди {tot['to_check']}. Отчества даны так, как в документе.</div>
@@ -361,12 +422,13 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 </div></div></section>
 <section class="alt"><div class="wrap"><h2>Источники по Краснянке</h2><p class="sec-sub">Архивные копии из Государственного архива Саратовской области.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив</th><th>Примечание</th></tr></thead><tbody>{krn_rows}</tbody></table></div></div></section>
-<section><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
+{history_section("krasnyanka")}
+<section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
     write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
 
     # ---------- Мунино
-    mun_people = [p for p in people if "Мунино" in (p["place"] or "")]
+    mun_people = [p for p in people if "Мунино" in (p["place"] or "") and not p.get("living")]
     mrows = "".join(f'<tr><td><b>{E(full_name(p))}</b></td><td>{E(years(p))}</td><td>{E(first_sentences(p["note"], 1, 200))}</td></tr>'
                     for p in sorted(mun_people, key=lambda p: yr(p["birt"]) or "9999"))
     mun = f"""
@@ -376,17 +438,33 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <section><div class="wrap"><div class="grid g2">
 <div class="prose"><h2 style="margin-top:0">Осышные в Мунино</h2>
 <p>Пётр Ефимович Осышный после службы на Балтийском флоте и работы в Новокуйбышевске вернулся в Заволжье: с 1974 года парторг совхоза «Краснянский», с 1982 года жил в Мунино и работал экономистом.</p>
-<p>В Мунино жили его сын Павел Петрович, учитель физики и информатики Мунинской школы, и внуки Денис и Дарья.</p>
+<p>В Мунино жили и следующие поколения семьи: дети и внуки Петра Ефимовича. Сведения о живущих людях на сайте не публикуются.</p>
 <p>На сельском кладбище похоронены Пётр Ефимович Осышный, его жена Валентина Николаевна Осышная (урождённая Зюба) и её мать Александра Ефимовна Зюба (урождённая Шпак). Сведения записаны со слов семьи.</p></div>
 <div><h2>Сайт села</h2><p class="sec-sub">История Мунино подробно рассказана на отдельном сайте, который ведёт Денис Осышный.</p>
 <a class="card" href="https://munino.ru/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">munino.ru ↗</h3><p>«Мунино — село, которое мы помним и любим».</p></a>
 <a class="card" href="https://munino.ru/history/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">История села ↗</h3><p>Хронология с 1824 года со ссылками на архивные дела.</p></a>
 <a class="card" href="https://munino.ru/people/" target="_blank" rel="noopener"><h3 style="font-size:19px">Люди села ↗</h3><p>Среди них Пётр Ефимович Осышный.</p></a></div>
 </div></div></section>
-<section class="alt"><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
+{history_section("munino", True)}
+<section><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Заметка</th></tr></thead><tbody>{mrows}</tbody></table></div>
 <div class="btns" style="margin-top:18px"><a class="btn l" href="../../tree/">Смотреть на древе</a></div></div></section>"""
     write("places/munino/index.html", page("../../", "places", "Село Мунино — Род Осышных", mun))
+
+    # ---------- Связанные места: страница на каждое
+    for a, breg, c, k, brs in BACKLOG:
+        title, sub, h = history_html(k)
+        ppl = [p for p in people if p["branch"] in brs and not p.get("living")]
+        rows_ = "".join(f'<tr><td><b>{E(full_name(p))}</b></td><td>{E(years(p))}</td><td>{E(p["branch"])}</td><td>{src_tags(p, 2)}</td></tr>'
+                        for p in sorted(ppl, key=lambda p: yr(p["birt"]) or "9999"))
+        ptab = f"""<section class="alt"><div class="wrap"><h2>Люди из древа</h2><p class="sec-sub">Персоны древа из ветвей, связанных с этим местом: {len(ppl)}.</p>
+<div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{rows_}</tbody></table></div></div></section>""" if ppl else ""
+        body_ = f"""
+<div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / {E(title or a)}</div>
+<div class="kicker">{E(breg)}</div><h1>{E(title or a)}</h1><p>{E(sub)}</p><p style="margin-top:8px">Связь с родом: {E(c)}.</p></div></div>
+{history_section(k)}
+{ptab}"""
+        write(f"places/{k}/index.html", page("../../", "places", f"{title or a} — Род Осышных", body_))
 
     # ---------- Фамилии
     sn = f"""
@@ -463,6 +541,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p><a class="btn l" href="../osyshnye-v7.ged" download>Скачать древо, GEDCOM 7.0</a></p>
 <p>Рабочая база жителей ({num(tot['persons'])} персон) ведётся в webtrees, вход для участников исследования. На сайте те же люди открыты в разделе <a href="../persons/">«Жители»</a>.</p>
 <h2>Как помочь</h2>
+<p>Сведения о живущих людях на сайте не публикуются: в древе они показаны без имён и дат.</p>
 <p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, напишите исследователю. Особенно нужны метрические записи Краснянки 1880–1890-х годов и скан присяги 1762 года.</p>
 </div></div></section>"""
     write("about/index.html", page("../", "about", "Об исследовании — Род Осышных", about))

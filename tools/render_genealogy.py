@@ -43,6 +43,78 @@ def place_of(note):
     hits=[n for n,rx in PLACE_RES if re.search(rx,note or "")]
     return hits[0] if len(hits)==1 else (" / ".join(hits) if hits else "")
 
+LIVING_AFTER = 1926      # родился позже и нет сведений о смерти -> считаем живущим
+RESEARCHER = ("Денис", "Осышный")
+LIVING_NAMES = {}       # ptr -> настоящее имя; только для чистки открытой выгрузки, в данные страниц не попадает
+
+def _year(s):
+    m = re.search(r"\d{4}", s or "")
+    return int(m.group(0)) if m else None
+
+def hide_living(data, people):
+    """Правило сайта (05.12.2026): живущих людей в явном виде не показываем.
+    У живущего остаются только связи в древе и ветвь; имя, даты, заметки, источники и фото убираются.
+    Исключение — исследователь: имя без дат."""
+    by = {d["id"]: d for d in data}
+    est = {d["id"]: _year(d["birt"]) for d in data}
+    kids = {}
+    for d in data:
+        for par in d["parents"]: kids.setdefault(par, []).append(d["id"])
+    for _ in range(6):
+        for d in data:
+            if est[d["id"]]: continue
+            up = [est[x] for x in d["parents"] if est.get(x)]
+            down = [est[x] for x in kids.get(d["id"], []) if est.get(x)]
+            sp = [est[x] for x in d["spouses"] if est.get(x)]
+            if up: est[d["id"]] = max(up) + 25
+            elif down: est[d["id"]] = min(down) - 25
+            elif sp: est[d["id"]] = sp[0]
+    for d, pp in zip(data, people):
+        y = est[d["id"]]
+        txt = " ".join(d["srcs"]) + " " + d["note"]
+        hint = [int(x) for x in re.findall(r"(?<![\d.])(1[6-9]\d\d)(?!\d)", d["note"])]
+        old_doc = bool(re.search(r"РС 1[78]|\bРС\b|Присяга|пропал без вести|погиб|умер|похорон", txt, re.I)) or (hint and min(hint) <= LIVING_AFTER)
+        d["living"] = (not pp["dead"]) and not old_doc and (y is None or y > LIVING_AFTER)
+        if not d["living"]: continue
+        is_res = d["name"].startswith(RESEARCHER[0]) and d["last"] == RESEARCHER[1] and "оставитель древа" in d["note"]
+        fem = d["last"].endswith(("ая", "ва", "на")) or d["name"].split()[0].endswith(("а", "я"))
+        LIVING_NAMES[d["ptr"]] = d["name"]
+        if is_res:
+            d.update(birt="", deat="", note="Исследователь, составитель древа.", srcs=[], srcu=[], place="", researcher=True)
+        else:
+            d.update(name="Живущая родственница" if fem else "Живущий родственник", last="", givn="",
+                     birt="", deat="", note="Сведения о живущих людях на сайте не публикуются.", srcs=[], srcu=[], place="")
+
+def public_ged(ged_path, tree):
+    """GEDCOM для скачивания: записи живущих сведены к заглушке, у их семей убраны даты и заметки."""
+    liv = {d["ptr"]: d for d in tree["people"] if d["living"]}
+    out, rec = [], []
+    def flush():
+        if not rec: return
+        m = re.match(r"0 @([^@]+)@ (\w+)", rec[0])
+        if m and m.group(2) == "INDI" and m.group(1) in liv:
+            d = liv[m.group(1)]
+            out.append(rec[0])
+            if d.get("researcher"):
+                out.extend(["1 NAME " + d["name"].rsplit(" ", 1)[0] + " /" + d["last"] + "/", "1 NOTE " + d["note"]])
+            else:
+                out.append("1 NAME " + d["name"].rsplit(" ", 1)[0] + " /" + d["name"].rsplit(" ", 1)[1] + "/")
+            out.extend(x for x in rec if x.startswith("1 DSCR"))
+        elif m and m.group(2) == "FAM" and any(re.match(r"1 (HUSB|WIFE|CHIL) @([^@]+)@", x) and re.match(r"1 (HUSB|WIFE|CHIL) @([^@]+)@", x).group(2) in liv for x in rec):
+            out.append(rec[0]); out.extend(x for x in rec if re.match(r"1 (HUSB|WIFE|CHIL) ", x))
+        else:
+            out.extend(rec)
+    for line in ged_path.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("0 "):
+            flush(); rec = []
+        rec.append(line)
+    flush()
+    text = "\n".join(out)
+    for d in liv.values():           # имена живущих в заголовке и чужих заметках
+        full = LIVING_NAMES.get(d["ptr"], "")
+        if full and not d.get("researcher"): text = text.replace(full + ", ", "").replace(full, "родственник")
+    return text
+
 def parse_ged(ged_path):
     p = Parser()
     p.parse_file(str(ged_path))
@@ -58,6 +130,7 @@ def parse_ged(ged_path):
             birt = deat = ""
             notes, srcs, branch = [], [], ""
             givn = ""
+            dead = False
             for c in el.get_child_elements():
                 t = c.get_tag()
                 v = (c.get_value() or "").strip()
@@ -69,6 +142,7 @@ def parse_ged(ged_path):
                     for d in c.get_child_elements():
                         if d.get_tag() == "DATE": birt = d.get_value() or ""
                 elif t == "DEAT":
+                    dead = True
                     for d in c.get_child_elements():
                         if d.get_tag() == "DATE": deat = d.get_value() or ""
                 elif t == "NOTE": notes.append(v)
@@ -80,7 +154,7 @@ def parse_ged(ged_path):
             first = m.group(1) if m else name
             people.append(dict(ptr=ptr, first=first, last=last, name=name, givn=givn,
                                birt=birt, deat=deat, note=" ".join(notes),
-                               srcs=srcs, branch=branch))
+                               srcs=srcs, branch=branch, dead=dead))
         elif tag == "FAM":
             husb = wife = None; kids = []; note = ""
             for c in el.get_child_elements():
@@ -117,6 +191,7 @@ def parse_ged(ged_path):
             parents=[x + 1 for x in parents_of.get(i, []) if x is not None],
             spouses=sorted(x + 1 for x in spouses.get(i, [])),
         ))
+    hide_living(data, people)
     branches = sorted({d["branch"] for d in data})
     places = sorted({d["place"] for d in data if d["place"]})
     phdir = TREES_DIR/"photos"/ged_path.stem
@@ -126,6 +201,8 @@ def parse_ged(ged_path):
             m = re.match(r"^(\d+)(?:_|\.)", f.name)
             if m and f.suffix.lower() in (".jpg",".jpeg",".png",".webp",".gif"):
                 ph.setdefault(int(m.group(1)), []).append("../photos/"+ged_path.stem+"/"+f.name)
+    for d in data:
+        if d["living"]: ph.pop(d["id"], None)
     return dict(people=data, branches=branches, places=places, ph=ph)
 
 trees = {}
@@ -263,6 +340,7 @@ function yrs(p){const a=(p.birt.match(/\\d{4}/)||[])[0]||"",b=(p.deat.match(/\\d
 function cards(){
  const g=$("#grid");g.innerHTML="";let n=0;
  for(const p of D.people){
+  if(p.living&&!p.researcher)continue;
   const hay=(p.name+" "+p.last+" "+p.birt+" "+p.deat+" "+p.note).toLowerCase();
   if(F.q && !hay.includes(F.q))continue;
   if(F.br && p.branch!==F.br)continue;
@@ -687,7 +765,10 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){modalClose();sideCl
 </script></body></html>"""
 
 import base64
-geds={name: base64.b64encode((TREES_DIR/(name+".ged")).read_bytes()).decode() for name in trees}
+pub = {name: public_ged(TREES_DIR/(name+".ged"), trees[name]) for name in trees}
+geds = {name: base64.b64encode(t.encode("utf-8")).decode() for name, t in pub.items()}
+# открытая выгрузка древа: без сведений о живущих
+(SITE / "osyshnye-v7.ged").write_text(pub["Осышные" if "Осышные" in pub else list(pub)[0]], encoding="utf-8")
 import build_pages
 OUT.write_text(TPL.replace("__NAVCSS__", build_pages.NAV_CSS).replace("__NAV__", build_pages.nav("../", "people")).replace("__DATA__", payload).replace("__GEDS__", json.dumps(geds)), encoding="utf-8")
 print(f"OK: {OUT} ({OUT.stat().st_size} bytes), trees={list(trees)}")

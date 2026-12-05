@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """render_genealogy.py — GEDCOM → JSON → статичная интерактивная страница.
 Без CDN, работает офлайн. Запуск из корня репозитория: python3 tools/render_genealogy.py [путь/index.html]"""
+import urllib.parse
 import json, html, re, sys
 from pathlib import Path
 
@@ -19,6 +20,20 @@ PLACE_RES = [
     ("Мунино", "Мунино"), ("Саратов", "Саратов"), ("Новорепное", "Новорепно"),
     ("Орлов-Гай", "Орлов-?Гай"), ("Антоновка", "Антоновк"), ("Казахстан", "Казахстан"),
 ]
+# Сканы ревизских сказок на Яндекс.Диске семьи: плёнка FamilySearch -> папка.
+SCAN_BASE = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/Ахтырка и Сумская Волость/Краснополье/Краснополье_РС/"
+SCAN_DIRS = {
+    "005681995": "005681995 - 4 РС Краснополье", "103551275": "103551275 - 5 РС Краснополье",
+    "103552821": "103552821 - 6 РС Краснополье", "103762444": "103762444 - 7 РС Краснополье",
+    "005681981": "005681981 - 8 РС Краснополье 1835", "103500928": "103500928 - 9 РС Краснополье",
+}
+def src_url(src):
+    """Ссылка на скан, если источник назван как «... FS <плёнка>, ... кадр <NNNNN>)»."""
+    m = re.search(r"FS (\d{9})\b.*?кадр (\d{5})", src or "")
+    if not m or m.group(1) not in SCAN_DIRS: return ""
+    path = SCAN_BASE + SCAN_DIRS[m.group(1)] + "/" + m.group(1) + "_" + m.group(2) + ".jpg"
+    return urllib.parse.quote(path, safe=":/")
+
 def place_of(note):
     hits=[n for n,rx in PLACE_RES if re.search(rx,note or "")]
     return hits[0] if len(hits)==1 else (" / ".join(hits) if hits else "")
@@ -88,7 +103,7 @@ def parse_ged(ged_path):
         data.append(dict(
             id=i + 1, name=pp["name"], last=pp["last"],
             birt=pp["birt"], deat=pp["deat"], note=pp["note"],
-            srcs=pp["srcs"], branch=pp["branch"] or "прочее",
+            srcs=pp["srcs"], srcu=[src_url(x) for x in pp["srcs"]], branch=pp["branch"] or "прочее",
         place=place_of(pp["note"]),
             parents=[x + 1 for x in parents_of.get(i, []) if x is not None],
             spouses=sorted(x + 1 for x in spouses.get(i, [])),
@@ -135,6 +150,7 @@ input{flex:1;min-width:220px}
 #mbox h2{margin-top:0}
 #mbox .x{position:absolute;top:10px;right:12px;cursor:pointer;color:var(--tx);font-size:26px;line-height:1;padding:10px 14px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);border-radius:10px;z-index:2}
 .rellist{margin:6px 0}.rellist a{color:var(--acc);cursor:pointer;text-decoration:none;margin-right:10px}
+a.tag{text-decoration:none;color:var(--acc)}a.tag:hover{text-decoration:underline}
 .tag{display:inline-block;background:#2b3547;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;color:var(--dim)}
 #stats{color:var(--dim);font-size:13px;padding:0 24px}
 .pc{position:relative}
@@ -246,6 +262,7 @@ function cards(){
   d.innerHTML=`${thumb}<div class="nm">${esc(p.name)}</div><div class="yr">${yrs(p)}</div><span class="br">${esc(p.branch)}</span>${p.place?` <span class="br" style="color:#7ec8e3">📍 ${esc(p.place)}</span>`:""}${ph.length>1?` <span class="br" style="color:#7ec8e3">📷 ${ph.length}</span>`:""}`;
   d.onclick=()=>show(p.id-1);g.appendChild(d);}
  $("#stats").textContent=n+" чел.";}
+function srcTag(s,u){return u?`<a class="tag" href="${esc(u)}" target="_blank" rel="noopener" title="Открыть скан">📚 ${esc(s)} ↗</a>`:`<span class="tag">📚 ${esc(s)}</span>`;}
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function show(i){
  const p=D.people[i];
@@ -257,7 +274,7 @@ function show(i){
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
  ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
- <div>${p.srcs.map(s=>`<span class="tag">📚 ${esc(s)}</span>`).join("")}
+ <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
  $("#modal").style.display="flex";}
 function children(i){return D.people.filter(p=>p.parents.includes(i+1)).map(p=>p.id-1);}
@@ -475,7 +492,7 @@ function sideShow(i){
  ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
- <div>${p.srcs.map(s=>`<span class="tag">📚 ${esc(s)}</span>`).join("")}
+ <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
  $("#side").classList.add("open");$("#sideMask").classList.add("open");
 }
@@ -851,6 +868,7 @@ function sideShow(i){const p=D.people[i-1];
   </div>
   ${nav(p.parents,"Родители")}${nav(p.spouses,"Супруг(и)")}${nav(kidsOf(p.id),"Дети")}
   ${p.note?`<p style="color:var(--dim);font-size:13px;overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
+  ${(p.srcs||[]).length?`<div style="margin:8px 0;font-size:12px"><b style="color:var(--dim)">Источники</b>`+p.srcs.map((x,k)=>{const u=(p.srcu||[])[k];return `<div style="margin:3px 0;overflow-wrap:anywhere">📚 `+(u?`<a href="${esc(u)}" target="_blank" rel="noopener" title="Открыть скан">${esc(x)} ↗</a>`:esc(x))+`</div>`;}).join("")+`</div>`:""}
   <div style="color:var(--dim);font-size:12px">Ветвь: ${esc(p.branch)}${p.place?" · 📍 "+esc(p.place):""}</div>`;
  $("#side").classList.add("open");$("#mask").classList.add("open");}
 window.navTo=j=>{focus(j,true);};

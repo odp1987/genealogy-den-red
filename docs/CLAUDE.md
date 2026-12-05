@@ -15,10 +15,15 @@ git clone https://github.com/odp1987/genealogy-den-red.git
 
 ## 2. Что это
 
-Статический сайт «Род Осышных и примыкаемые линии»: справочник рода и древо. Внешних CDN нет, всё вшито в HTML, работает офлайн.
+Статический сайт исследователя «Род Осышных»: главная, род, древо, справочник, населённые пункты, фамилии, источники (с 05.12.2026). Внешних CDN нет, всё вшито в HTML, работает офлайн.
 
 Адреса:
-- `genealogy.den-red.ru/` — справочник рода: карточки людей, фильтры по населённым пунктам, источники, кнопка «⬇ GEDCOM».
+- `genealogy.den-red.ru/` — главная: путь рода, прямая линия, населённые пункты.
+- `/rod/` — прямая линия, ветви, открытые вопросы.
+- `/people/` — справочник рода: карточки людей, фильтры, источники, кнопка «⬇ GEDCOM».
+- `/places/`, `/places/krasnopolye/`, `/places/krasnyanka/` — населённые пункты; дворы РС 1850 со ссылками на сканы.
+- `/surnames/`, `/sources/`, `/about/` — фамилии, источники, об исследовании.
+- `/base/` — webtrees (на сервере, вне репозитория; деплой его не трогает).
 - `genealogy.den-red.ru/tree/` — классическое древо.
 - `genealogy.den-red.ru/osyshnye-v7.ged` — GEDCOM, тот же файл отдаёт кнопка.
 - `genealogy.den-red.ru/photos/Осышные/25.jpg` — фотография.
@@ -29,14 +34,19 @@ git clone https://github.com/odp1987/genealogy-den-red.git
 genealogy-den-red/
 ├── README.md
 ├── site/                      то, что уезжает на сервер (целиком)
-│   ├── index.html             справочник рода        (генерируется)
+│   ├── index.html             главная                (генерируется)
+│   ├── people/index.html      справочник рода        (генерируется)
+│   ├── rod/ places/ surnames/ sources/ about/        (генерируются)
+│   ├── assets/site.css        общий стиль            (генерируется)
 │   ├── tree/index.html        древо                  (генерируется)
 │   ├── osyshnye-v7.ged        выгрузка древа         (копия tools/trees/Осышные.ged)
 │   └── photos/Осышные/25.jpg
 ├── tools/
 │   ├── trees/Осышные.ged      ИСТОЧНИК древа — править только его
 │   ├── trees/photos/Осышные/  фото, подставляются в карточки
-│   ├── render_genealogy.py    генератор обеих страниц
+│   ├── render_genealogy.py    генератор справочника и древа, запускает build_pages.py
+│   ├── build_pages.py         остальные страницы и общий стиль
+│   ├── data/krasnopolye_1850.json   сводные данные РС 1850 (дворы, фамилии, источники)
 │   ├── requirements.txt       python-gedcom==1.1.0
 │   └── README.md
 ├── scripts/deploy.sh          деплой (запускает сервер, не трогай)
@@ -70,24 +80,24 @@ genealogy-den-red/
 ```
 python3 -m venv venv
 venv/bin/pip install -r tools/requirements.txt
-venv/bin/python tools/render_genealogy.py site/index.html
+venv/bin/python tools/render_genealogy.py
 cp tools/trees/Осышные.ged site/osyshnye-v7.ged
 ```
 
-Скрипт печатает `OK: .../index.html (N bytes)` для обеих страниц. Правки в готовые `site/index.html` и `site/tree/index.html` вручную не вносить: следующая пересборка их сотрёт. Меняется шаблон внутри `render_genealogy.py`.
+Скрипт печатает `OK: ... (N bytes)` для каждой страницы. Готовые файлы в `site/` вручную не править: следующая пересборка их сотрёт. Справочник и древо меняются в шаблонах `render_genealogy.py`, остальные страницы и стиль — в `build_pages.py`.
 
 ## 7. Проверка перед коммитом
 
-1. Открой `site/index.html` и `site/tree/index.html` локально в браузере, данные на месте.
+1. Открой `site/index.html`, `site/people/index.html` и `site/tree/index.html` локально в браузере, данные на месте.
 2. `grep -c "^0 @I" tools/trees/Осышные.ged` — число персон; выросло на столько, сколько добавил.
-3. Для нового человека: `grep -n "ФАМИЛИЯ Имя" site/index.html` — есть в справочнике и в древе.
+3. Для нового человека: `grep -n "ФАМИЛИЯ Имя" site/people/index.html` — есть в справочнике и в древе.
 4. Коммит и push. Через 10 минут открой genealogy.den-red.ru и убедись, что правка видна.
 
 Если через 10–15 минут на сайте старая версия — не исправляй на сервере, а пиши Денису: значит упал шаг сверки md5.
 
 ## 8. Чего не делать
 
-- Не править `site/index.html` и `site/tree/index.html` руками.
+- Не править файлы в `site/` руками (кроме `photos/`).
 - Не трогать `scripts/deploy.sh`: он ходит на чужой сервер, изменение сломает обновление сайта.
 - Не добавлять в репозиторий ничего с ключами, паролями, адресами серверов.
 - Не заливать сканы документов и личные данные живых людей без явного разрешения Дениса.

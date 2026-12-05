@@ -200,7 +200,9 @@ def build(trees, SITE, TREES_DIR):
 <a class="card" href="places/krasnopolye/#okruga"><div class="meta">Округа Краснополья</div><h3>Самотоевка, Чернетчина, Злодеевка, хутора</h3>
 <div class="big">{num(tot['rs1850'] - kp['n'])}</div><p>жителей в той же ревизской сказке 1850 года: соседние слободы, деревни и хутора.</p></a>
 <a class="card" href="places/krasnyanka/"><div class="meta">Самарская губерния · Новоузенский уезд</div><h3>Краснянка (Слобода Красная)</h3>
-<div class="big">с 1837</div><p>Сюда семья переселилась из Краснополья. Ревизия 1858 года, метрические книги 1841–1918.</p></a>"""
+<div class="big">с 1837</div><p>Сюда семья переселилась из Краснополья. Ревизия 1858 года, метрические книги 1841–1918.</p></a>
+<a class="card" href="places/munino/"><div class="meta">Саратовская область · Фёдоровский район</div><h3>Село Мунино</h3>
+<div class="big">с 1982</div><p>Здесь жила семья Петра Ефимовича Осышного. У села есть свой сайт munino.ru, его тоже ведёт Денис.</p></a>"""
     home = f"""
 <div class="hero"><div class="wrap">
 <div class="kicker">Генеалогическое исследование Дениса Осышного</div>
@@ -221,7 +223,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="st"><div class="yr">1762–1837</div><h3>Слобода Краснополье</h3><p>Ахтырский уезд Харьковской губернии. Никифор Осычной в присяге 1762 года, его сын Гаврило — глава двора в ревизиях 1782–1816 годов.</p></div>
 <div class="st"><div class="yr">1837</div><h3>Переселение</h3><p>Семья Филиппа Ивановича «вышла на переселение в Саратовскую губернию». Такая помета в ревизии 1850 года стоит у {hh_sar} дворов Краснополья.</p></div>
 <div class="st"><div class="yr">1837–1920-е</div><h3>Краснянка</h3><p>Новоузенский уезд, с 1851 года Самарской губернии. В ревизии 1858 года семья записана под фамилией Осишный.</p></div>
-<div class="st"><div class="yr">XX–XXI век</div><h3>Заволжье и Саратов</h3><p>Чёрная Падина, Мунино, Саратов. Родословная 2006 года, справки ЗАГС и семейная переписка.</p></div>
+<div class="st"><div class="yr">XX–XXI век</div><h3>Заволжье и Саратов</h3><p>Чёрная Падина, <a href="places/munino/">Мунино</a>, Саратов. Родословная 2006 года, справки ЗАГС и семейная переписка.</p></div>
 </div></div></section>
 
 <section class="alt"><div class="wrap"><h2>Прямая линия</h2>
@@ -232,7 +234,7 @@ def build(trees, SITE, TREES_DIR):
 
 <section><div class="wrap"><h2>Населённые пункты</h2>
 <p class="sec-sub">Исследуем не одну семью, а село целиком: кто жил рядом, какие были дворы, куда уходили переселенцы.</p>
-<div class="grid g3">{place_cards}</div>
+<div class="grid g4">{place_cards}</div>
 <h3 style="margin:34px 0 14px;font-size:21px">На очереди</h3>
 <div class="grid g4">{"".join(f'<div class="card todo"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>Фамилии: {E(c)}</p></div>' for a, b, c in BACKLOG)}</div>
 </div></section>
@@ -279,7 +281,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Населённые пункты</div>
 <h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жили предки рода и их соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
 <section><div class="wrap"><h2>Исследованные</h2><p class="sec-sub">Данные внесены в базу, у дворов есть ссылки на сканы.</p>
-<div class="grid g3">{place_cards.replace('href="places/', 'href="')}</div>
+<div class="grid g4">{place_cards.replace('href="places/', 'href="')}</div>
 <h2 style="margin-top:46px">Ревизия 1850 года по населённым пунктам</h2><p class="sec-sub">9-я ревизия, плёнка FamilySearch 103500928. Женщин в сказке меньше, потому что часть листов учитывает только мужской пол.</p>
 <div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th class="num">Жителей</th><th class="num">Мужчин</th><th class="num">Женщин</th><th class="num">Дворов</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
@@ -362,6 +364,28 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <section><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
     write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
+
+    # ---------- Мунино
+    mun_people = [p for p in people if "Мунино" in (p["place"] or "")]
+    mrows = "".join(f'<tr><td><b>{E(full_name(p))}</b></td><td>{E(years(p))}</td><td>{E(first_sentences(p["note"], 1, 200))}</td></tr>'
+                    for p in sorted(mun_people, key=lambda p: yr(p["birt"]) or "9999"))
+    mun = f"""
+<div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / Мунино</div>
+<div class="kicker">Фёдоровский район Саратовской области</div>
+<h1>Село Мунино</h1><p>Село в саратовском Заволжье, где с 1982 года жила семья Петра Ефимовича Осышного. Здесь вырос исследователь рода Денис Осышный.</p></div></div>
+<section><div class="wrap"><div class="grid g2">
+<div class="prose"><h2 style="margin-top:0">Осышные в Мунино</h2>
+<p>Пётр Ефимович Осышный после службы на Балтийском флоте и работы в Новокуйбышевске вернулся в Заволжье: с 1974 года парторг совхоза «Краснянский», с 1982 года жил в Мунино и работал экономистом.</p>
+<p>В Мунино жили его сын Павел Петрович, учитель физики и информатики Мунинской школы, и внуки Денис и Дарья. Сведения записаны со слов семьи.</p></div>
+<div><h2>Сайт села</h2><p class="sec-sub">История Мунино подробно рассказана на отдельном сайте, который ведёт Денис Осышный.</p>
+<a class="card" href="https://munino.ru/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">munino.ru ↗</h3><p>«Мунино — село, которое мы помним и любим».</p></a>
+<a class="card" href="https://munino.ru/history/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">История села ↗</h3><p>Хронология с 1824 года со ссылками на архивные дела.</p></a>
+<a class="card" href="https://munino.ru/people/" target="_blank" rel="noopener"><h3 style="font-size:19px">Люди села ↗</h3><p>Среди них Пётр Ефимович Осышный.</p></a></div>
+</div></div></section>
+<section class="alt"><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
+<div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Заметка</th></tr></thead><tbody>{mrows}</tbody></table></div>
+<div class="btns" style="margin-top:18px"><a class="btn l" href="../../tree/">Смотреть на древе</a></div></div></section>"""
+    write("places/munino/index.html", page("../../", "places", "Село Мунино — Род Осышных", mun))
 
     # ---------- Фамилии
     sn = f"""

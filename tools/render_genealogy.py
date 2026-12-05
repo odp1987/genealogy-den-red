@@ -32,9 +32,11 @@ SCAN_DIRS = {
     "103552821": "103552821 - 6 РС Краснополье", "103762444": "103762444 - 7 РС Краснополье",
     "005681981": "005681981 - 8 РС Краснополье 1835", "103500928": "103500928 - 9 РС Краснополье",
 }
+SCAN_ALT = {"110303759": "https://disk.yandex.ru/d/eqdD-JMGducwhQ/"}   # плёнки в других общих папках
 def src_url(src):
     """Ссылка на скан, если источник назван как «... FS <плёнка>, ... кадр <NNNNN>)»."""
     m = re.search(r"FS (\d{9})\b.*?кадр (\d{5})", src or "")
+    if m and m.group(1) in SCAN_ALT: return SCAN_ALT[m.group(1)] + m.group(1) + "_" + m.group(2) + ".jpg"
     if not m or m.group(1) not in SCAN_DIRS: return ""
     path = SCAN_BASE + SCAN_DIRS[m.group(1)] + "/" + m.group(1) + "_" + m.group(2) + ".jpg"
     return urllib.parse.quote(path, safe=":/")

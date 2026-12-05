@@ -377,7 +377,7 @@ def build(trees, SITE, TREES_DIR):
 {history_section("krasnopolye")}
 <section id="dvory"><div class="wrap"><h2>Дворы по ревизии 1850 года</h2>
 <p class="sec-sub">Все {tot['households']} дворов Краснополья и округи. Номер семьи взят из сказки, ссылка открывает скан листа.</p>
-<div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение ещё сверяется по соседним ревизиям: таких фамилий в очереди {tot['to_check']}. Отчества даны так, как в документе.</div>
+<div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение фамилии остаётся неуверенным и после сверки с ревизиями 1835 и 1858 годов: таких фамилий {sum(1 for x in D['surnames'] if x[3])}. Отчества даны так, как в документе.</div>
 <div class="tools"><input id="q" placeholder="Поиск: фамилия или имя главы двора"><select id="pl"><option value="">Все населённые пункты</option></select>
 <select id="mv"><option value="">Все дворы</option><option value="Сарат">Ушли в Саратовскую губ.</option><option value="Екат">Ушли в Екатеринославскую губ.</option></select><span class="cnt" id="cnt"></span></div>
 <div class="tw"><table class="t" id="hh"><thead><tr><th>№ семьи</th><th>Глава двора</th><th class="hide-s">Населённый пункт</th><th class="num">М</th><th class="num">Ж</th><th class="hide-s">Помета</th><th>Скан</th></tr></thead><tbody></tbody></table></div>
@@ -513,7 +513,12 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <section class="alt"><div class="wrap"><h2>Индексы FamilySearch</h2><p class="sec-sub">Записи с фамилией Осычный и её вариантами из готовых индексов. Это подсказки: каждая запись сверяется с изображением.</p>
 <div class="tw"><table class="t"><thead><tr><th>Коллекция</th><th>Места</th><th>Архив</th><th class="num">Записей</th></tr></thead><tbody>{frows}</tbody></table></div></div></section>
 <section><div class="wrap"><h2>Источники древа рода</h2><p class="sec-sub">Сколько персон древа опирается на каждый источник. Даты из Родословной 2006 года считаются предварительными, пока не подтверждены документом.</p>
-<div class="tw"><table class="t"><thead><tr><th>Источник</th><th class="num">Ссылок</th></tr></thead><tbody>{trows}</tbody></table></div></div></section>"""
+<div class="tw"><table class="t"><thead><tr><th>Источник</th><th class="num">Ссылок</th></tr></thead><tbody>{trows}</tbody></table></div></div></section>
+<section class="alt"><div class="wrap"><h2>Опубликованные источники</h2><p class="sec-sub">Печатные публикации документов. Это вторичные источники: по ним ищем след, а факт подтверждаем подлинником.</p>
+<div class="card"><h3>Реєстри Сумського полку. 1660–1664</h3>
+<p>Упорядники О. Алфьоров, О. Різніченко. Київ: Інститут історії України НАН України, 2016. 534 с. ISBN 978-966-02-7886-8. Подлинник: РГАДА, ф. 210 (Разрядный приказ), Белгородский стол, д. 51.</p>
+<p>Краснополья, Рясного и Закобылья в реестрах 1660–1664 годов нет: полк тогда состоял из Сум, Сироватки и Ворожбы, Краснопольской сотни ещё не было. Фамилий Осичный (Осика), Тарасенко и Голиченко в реестрах нет.</p>
+<p>Совпадения с фамилиями исследования: Мирон Шпаков, мещанин, реестр 1660 года, л. 525 об. (с. 37 издания); Ивашко Дзюбаний, козак, реестр 1664 года, «список А», л. 129 (с. 216). Тождество с краснопольскими семьями XVIII века не доказано. Козак Мартын Краснополец (1660–1664, л. 495 об., 383 об., 270 об., 125, 23 об.) носит прозвище выходца из какого-то Краснополя, к нашему Краснополью оно не относится.</p></div></div></section>"""
     write("sources/index.html", page("../", "sources", "Источники — Род Осышных", srcp))
 
     # ---------- Об исследовании

@@ -123,7 +123,7 @@ def page(root, active, title, body, script=""):
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
-<meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где он жил. Ревизские сказки, метрические книги, ссылки на источники.">
+<meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где жили его предки. Ревизские сказки, метрические книги, ссылки на источники.">
 <link rel="stylesheet" href="{root}assets/site.css">
 </head><body>
 {nav(root, active)}
@@ -193,7 +193,7 @@ def build(trees, SITE, TREES_DIR):
     home = f"""
 <div class="hero"><div class="wrap">
 <div class="kicker">Генеалогическое исследование Дениса Осышного</div>
-<h1>Род Осышных и сёла, в которых он жил</h1>
+<h1>Род Осышных и сёла его предков</h1>
 <p class="lead">{len(chain)} поколений одной семьи: от слободы Краснополье Ахтырского уезда до саратовского Заволжья. А вместе с ними их соседи: все дворы и фамилии по ревизским сказкам. У каждого факта есть ссылка на документ.</p>
 <div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="surnames/">Найти фамилию</a></div>
 <div class="stats">
@@ -266,7 +266,7 @@ def build(trees, SITE, TREES_DIR):
     rows = "".join(f'<tr><td>{E(k)}</td><td class="num">{num(v["n"])}</td><td class="num">{num(v["m"])}</td><td class="num">{num(v["f"])}</td><td class="num">{v["hh"]}</td></tr>' for k, v in PL.items())
     places = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Населённые пункты</div>
-<h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жил род и его соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
+<h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жили предки рода и их соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
 <section><div class="wrap"><h2>Исследованные</h2><p class="sec-sub">Данные внесены в базу, у дворов есть ссылки на сканы.</p>
 <div class="grid g3">{place_cards.replace('href="places/', 'href="')}</div>
 <h2 style="margin-top:46px">Ревизия 1850 года по населённым пунктам</h2><p class="sec-sub">9-я ревизия, плёнка FamilySearch 103500928. Женщин в сказке меньше, потому что часть листов учитывает только мужской пол.</p>

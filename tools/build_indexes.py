@@ -20,7 +20,10 @@ YA_KP = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/"
 FS_FILM = "https://www.familysearch.org/search/film/{film}?i={i}"   # i — номер изображения с нуля
 
 # Колонки, которые не выводятся в таблицу: общие для документа (даны в шапке) или служебные.
-DROP = {"ревизия", "плёнка", "документ", "индексатор", "расшифровал", "ссылка_на_скан"}
+DROP = {"ревизия", "плёнка", "документ", "индексатор", "расшифровал", "ссылка_на_скан", "ссылка", "ссылка_на_скан_имена",
+        "ссылка_на_скан_замечания", "шифр", "дело"}
+LINK_COLS = ("ссылка_на_скан", "ссылка_на_скан_имена", "ссылка")
+FRAME_COLS = ("кадр", "кадр_имена", "кадр_жених")
 PART = {"r": "Рождения", "b": "Браки", "u": "Смерти"}
 
 KP_RS = [
@@ -53,8 +56,47 @@ for y, t, c in [
 ]:
     KR.append((f"mk{y}", "МК", y, t, c, [(f"mk{y}_{p}", PART[p]) for p in "rbu"], []))
 
-PLACES = {"krasnopolye": "Слобода Краснополье", "krasnyanka": "Краснянка (Слобода Красная)"}
-KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость"}
+PLACE_LIST = json.loads((DIR / "places.json").read_text(encoding="utf-8"))["places"]
+PLACES = {p["key"]: p["name"] for p in PLACE_LIST}
+MANIFEST = json.loads((DIR / "manifest.json").read_text(encoding="utf-8"))
+KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость", "Список": "Поимённый список", "Перепись": "Перепись"}
+YA = "https://disk.yandex.ru/d/"
+
+
+PLACE_COLS = ("НП", "нп", "селение", "место", "населённый_пункт", "место_и_сословие")
+
+
+def place_col(head, ix):
+    """Колонка места строки: заданная в manifest (place_col) или первая из PLACE_COLS; только для документов с place_col."""
+    if not ix.get("place_col"):
+        return None
+    for c in (ix["place_col"],) + PLACE_COLS:
+        if c in head:
+            return head.index(c)
+    return None
+
+
+def place_of(text, default):
+    """Ключ НП по строке места из документа (places.json, match); иначе — НП документа."""
+    for p in PLACE_LIST:
+        if any(re.search(m, text or "") for m in p.get("match", [])):
+            return p["key"]
+    return default
+
+
+def gen_scan(row, H, film):
+    """Общий случай: [ссылка Яндекс.Диска, номер изображения FamilySearch (с нуля), имя файла копии]."""
+    url = next((row[H[c]] for c in LINK_COLS if c in H and row[H[c]]), "")
+    fr = next((row[H[c]] for c in FRAME_COLS if c in H and row[H[c]]), "")
+    ya = YA + quote(url[len(YA):], safe="/%") if url.startswith(YA) else ""
+    m = re.match(r"\d+$", fr.strip())
+    fs = str(int(fr) - 1) if (film and m) else ""
+    f = ""
+    if not ya:
+        f = re.sub(r"\s+\([^/]*\)$", "", url).rsplit("/", 1)[-1] if url else ""
+        if not f and "файл" in H:
+            f = row[H["файл"]]
+    return [ya, fs, f]
 
 
 def num(n):
@@ -102,6 +144,17 @@ def compact(rows, n):
     return [r[:n] + [r[n][len(pre):] if pre else r[n], (r[n + 1].rsplit("?i=", 1)[-1] if r[n + 1] else "")] for r in rows], pre
 
 
+def compact_gen(rows, n):
+    """Общий случай: общий префикс ссылок Яндекс.Диска выносится из строк."""
+    ya = [r[n] for r in rows if r[n]]
+    if not ya:
+        return rows, ""
+    pre = ya[0].rsplit("/", 1)[0] + "/"
+    if not all(u.startswith(pre) for u in ya):
+        return rows, ""
+    return [r[:n] + [r[n][len(pre):] if r[n] else ""] + r[n + 1:] for r in rows], pre
+
+
 def part_data(path, mode, film=None):
     head, body = read_tsv(path)
     H = {h: i for i, h in enumerate(head)}
@@ -113,11 +166,18 @@ def part_data(path, mode, film=None):
         cells = [r[i] for i in keep]
         if mode == "kp":
             cells += kp_scan(r, H, film)
+        elif mode == "gen":
+            cells += gen_scan(r, H, film)
         else:
             cells += [kr_file(r, H)]
         rows.append(cells)
-    clean_tsv = "\t".join(cols + (["скан (Яндекс.Диск)", "кадр FamilySearch"] if mode == "kp" else ["файл скана"])) + "\n" + \
-        "\n".join("\t".join(c.replace("\t", " ") for c in x) for x in rows) + "\n"
+    if mode == "gen":
+        fsu = f"https://www.familysearch.org/search/film/{film}?i=" if film else ""
+        tsv_rows = [x[:-3] + [x[-3], (fsu + x[-2]) if x[-2] else "", x[-1]] for x in rows]
+        extra = ["скан (Яндекс.Диск)", "кадр FamilySearch", "файл копии"]
+    else:
+        tsv_rows, extra = rows, (["скан (Яндекс.Диск)", "кадр FamilySearch"] if mode == "kp" else ["файл скана"])
+    clean_tsv = "\t".join(cols + extra) + "\n" + "\n".join("\t".join(c.replace("\t", " ") for c in x) for x in tsv_rows) + "\n"
     return {"cols": cols, "rows": rows, "doc": doc}, clean_tsv
 
 
@@ -129,6 +189,13 @@ def registry():
                         parts=[(slug, "")], links=[("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")]))
     for slug, k, y, t, c, parts, links in KR:
         out.append(dict(place="krasnyanka", slug=slug, k=k, y=y, t=t, c=c, mode="kr", film=None, parts=parts, links=links))
+    for d in MANIFEST["docs"]:
+        if not all((DIR / d["place"] / f"{p['code']}.tsv").exists() for p in d["parts"]):
+            continue
+        film = d.get("film") or None
+        out.append(dict(place=d["place"], slug=d["slug"], k=d["k"], y=d["y"], t=d["t"], c=d["c"], mode="gen", film=film,
+                        place_col=d.get("place_col"), parts=[(p["code"], p["name"]) for p in d["parts"]],
+                        links=[("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")] if film else []))
     return out
 
 
@@ -157,7 +224,10 @@ function tabs(){const t=$("#tabs");if(P.length<2){t.style.display="none";return;
  t.innerHTML=P.map((p,i)=>`<a href="#${i}" data-i="${i}" class="${i===cur?'on':''}">${esc(p.name)} <span style="opacity:.7">${p.rows.length}</span></a>`).join("");
  t.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();cur=+a.dataset.i;lim=200;tabs();head();draw();});}
 function head(){const p=P[cur];$("#ix thead").innerHTML="<tr><th>Скан</th>"+p.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";}
-function scan(x,n){if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
+function scan(x,n){if(MODE==="gen"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""&&p.fs?p.fs+x[n+1]:"";
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ return a||(x[n+2]?`<span style="color:var(--dim)">файл ${esc(x[n+2])}</span>`:"");}
+ if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
  return x[n]?`<span style="color:var(--dim)">файл ${esc(x[n])}</span>`:"";}
 function draw(){const p=P[cur],n=p.cols.length,q=norm($("#q").value.trim());
  const ws=q?q.split(/\\s+/):[];
@@ -191,6 +261,14 @@ def build(write, page):
             scan_note = ("<b>Электронная версия.</b> В первой колонке «Скан» у каждой строки две ссылки: «скан» — кадр в открытой папке "
                          "Яндекс.Диска исследователя, «FS» — тот же кадр на плёнке FamilySearch (нужна бесплатная учётная запись; "
                          "номер кадра совпадает с номером изображения на плёнке).")
+        elif ix["mode"] == "gen":
+            has_ya = any(r[len(p["cols"])] for p in parts for r in p["rows"])
+            scan_note = ("<b>Электронная версия.</b> В первой колонке «Скан» у строки стоит ссылка на кадр: "
+                         + ("«скан» — в открытой папке Яндекс.Диска исследователя" if has_ya else "")
+                         + (", " if has_ya and ix["film"] else "")
+                         + ("«FS» — тот же кадр на плёнке FamilySearch (нужна бесплатная учётная запись)" if ix["film"] else "")
+                         + ("" if (has_ya or ix["film"]) else "открытой электронной копии этого дела мы пока не нашли, поэтому указан файл копии у исследователя, по нему кадр можно запросить")
+                         + ".")
         else:
             scan_note = ("<b>Электронная версия.</b> Индекс составлен по архивным копиям ГАСО, которые хранятся у исследователя. "
                          "В колонке «Скан» указан файл копии, по нему кадр можно запросить у исследователя"
@@ -209,7 +287,8 @@ def build(write, page):
 <p id="more" style="text-align:center;margin-top:16px"></p></div></section>"""
         data = []
         for p in parts:
-            rows, pre = (compact(p["rows"], len(p["cols"])) if ix["mode"] == "kp" else (p["rows"], ""))
+            rows, pre = (compact(p["rows"], len(p["cols"])) if ix["mode"] == "kp" else
+                         compact_gen(p["rows"], len(p["cols"])) if ix["mode"] == "gen" else (p["rows"], ""))
             data.append({"name": p["name"], "cols": p["cols"], "rows": rows, "ya": pre,
                          "fs": f"https://www.familysearch.org/search/film/{ix['film']}?i=" if ix["film"] else ""})
         script = SCRIPT.replace("__P__", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")).replace("__M__", ix["mode"])
@@ -221,18 +300,26 @@ def build(write, page):
     for pk, pname in PLACES.items():
         rows = "".join(
             f'<tr><td class="num">{ix["y"]}</td><td>{E(KIND[ix["k"]])}</td><td><a href="../{pk}/index/{ix["slug"]}/"><b>{E(ix["t"])}</b></a></td>'
-            f'<td>{E(ix["c"])}</td><td class="num">{num(ix["n"])}</td><td>{"кадр FamilySearch и скан" if ix["mode"] == "kp" else ("сайт ГАСО (дело)" if ix["links"] else "копия у исследователя")}</td></tr>'
+            f'<td>{E(ix["c"])}</td><td class="num">{num(ix["n"])}</td><td>{"кадр FamilySearch и скан" if ix["mode"] == "kp" else gen_ev(ix) if ix["mode"] == "gen" else ("сайт ГАСО (дело)" if ix["links"] else "копия у исследователя")}</td></tr>'
             for ix in lst if ix["place"] == pk)
+        if not rows:
+            continue
         secs.append(f"""<h2 style="margin-top:26px"><a href="../{pk}/">{E(pname)}</a></h2>
 <div class="tw"><table class="t ixlist"><thead><tr><th class="num">Год</th><th>Вид</th><th>Документ</th><th>Архив, шифр</th><th class="num">Строк</th><th>Электронная версия</th></tr></thead><tbody>{rows}</tbody></table></div>""")
     body = f"""<style>{CSS}</style>
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / Индексы документов</div>
 <h1>Поимённые индексы ревизий и метрических книг</h1><p>Каждый разобранный документ — отдельной таблицей: строка на человека или запись, со ссылкой на кадр. Таблицы можно искать и скачивать.</p></div></div>
 <section><div class="wrap">
-<div class="note">Здесь собраны документы, прочитанные целиком. Что ещё не разобрано и чего у нас нет, показывает <a href="../documents/">перечень метрических книг и ревизий по сёлам</a>. Индексы Салтова появятся по мере разбора. Записи метрических книг 1916–1918 годов и книги ЗАГС на сайте не публикуются.</div>
+<div class="note">Здесь собраны документы, прочитанные целиком. Что ещё не разобрано и чего у нас нет, показывает <a href="../documents/">перечень метрических книг и ревизий по сёлам</a>. Новые документы добавляются по мере разбора. Все люди одного села из всех его документов собраны на странице «Жители по документам» этого села. Записи метрических книг 1916–1918 годов и книги ЗАГС на сайте не публикуются.</div>
 {"".join(secs)}</div></section>"""
     write("places/indexes/index.html", page("../../", "places", "Поимённые индексы ревизий и метрических книг — Род Осышных", body))
     return lst
+
+
+def gen_ev(ix):
+    parts = [DIR / ix["place"] / f"{c}.tsv" for c, _ in ix["parts"]]
+    ya = any(YA in f.read_text(encoding="utf-8") for f in parts)
+    return " и ".join(x for x in (("скан на Яндекс.Диске" if ya else ""), ("кадр FamilySearch" if ix["film"] else "")) if x) or "копия у исследователя"
 
 
 def index_map():

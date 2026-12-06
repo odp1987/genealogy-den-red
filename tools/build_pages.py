@@ -4,7 +4,7 @@
 (выгружаются из рабочей базы скриптом export_site_data.py)."""
 import json, re, html, datetime, urllib.parse
 import build_persons
-import build_documents, build_indexes
+import build_documents, build_indexes, build_residents
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "krasnopolye_1850.json"
@@ -304,6 +304,7 @@ def build(trees, SITE, TREES_DIR):
         f = SITE / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text, encoding="utf-8")
         print(f"OK: {f} ({f.stat().st_size} bytes)")
     write("assets/site.css", CSS)
+    RES = build_residents.build(write, page, D)   # «Жители по документам» по каждому НП: {ключ НП: число записей}
 
     def line_html(root, compact):
         li = []
@@ -409,7 +410,10 @@ def build(trees, SITE, TREES_DIR):
 <div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th class="num">Жителей</th><th class="num">Мужчин</th><th class="num">Женщин</th><th class="num">Дворов</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
 <section class="alt"><div class="wrap"><h2>Связанные места</h2><p class="sec-sub">Места рода, примыкающих ветвей и ранней истории края. По каждому есть краткая историческая справка. Краснополье и Краснянка исследованы подробно, по остальным исследование впереди.</p>
-<div class="grid g4">{"".join(f'<a class="card todo" href="{k}/"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>{E(c)}</p></a>' for a, b, c, k in RELATED_MAIN + [x[:4] for x in BACKLOG])}</div></div></section>"""
+<div class="grid g4">{"".join(f'<a class="card todo" href="{k}/"><h3 style="font-size:18px">{E(a)}</h3><p>{E(b)}</p><p>{E(c)}</p></a>' for a, b, c, k in RELATED_MAIN + [x[:4] for x in BACKLOG])}</div></div></section>
+<section id="residents"><div class="wrap"><h2>Жители по документам</h2><p class="sec-sub">Каждый населённый пункт, который встречается в разобранных документах, есть ли там наши родственники или нет: все записанные люди, по строке на человека, со ссылкой на документ и кадр.</p>
+<div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th>Где</th><th class="num">Записей о жителях</th><th>Список</th></tr></thead><tbody>{"".join(f'<tr><td><a href="{pl["key"]}/"><b>{E(pl["name"])}</b></a></td><td>{E(pl["reg"])}</td><td class="num">{num(RES[pl["key"]])}</td><td><a href="{pl["key"]}/people/">все жители</a></td></tr>' for pl in build_indexes.PLACE_LIST if RES.get(pl["key"]))}</tbody></table></div>
+<p style="margin-top:14px"><a class="btn l" href="indexes/">Индексы документов</a></p></div></section>"""
     write("places/index.html", page("../", "places", "Населённые пункты — Род Осышных", places))
 
     # ---------- Краснопольская сотня 1762
@@ -470,6 +474,7 @@ const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th>Состояние</th></tr></thead><tbody>{src_rows}</tbody></table></div></div></section>
 {history_section("krasnopolye")}
 {build_documents.teaser("krasnopolye", "../../", True)}
+{build_residents.block("krasnopolye", "../../", RES)}
 <section id="dvory"><div class="wrap"><h2>Дворы по ревизии 1850 года</h2>
 <p class="sec-sub">Все {tot['households']} дворов Краснополья и округи. Номер семьи взят из сказки, ссылка открывает скан листа.</p>
 <div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение фамилии остаётся неуверенным и после сверки с ревизиями 1835 и 1858 годов: таких фамилий {sum(1 for x in D['surnames'] if x[3])}. Отчества даны так, как в документе.</div>
@@ -520,6 +525,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив</th><th>Примечание</th></tr></thead><tbody>{krn_rows}</tbody></table></div></div></section>
 {history_section("krasnyanka")}
 {build_documents.teaser("krasnyanka", "../../")}
+{build_residents.block("krasnyanka", "../../", RES)}
 <section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
     write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
@@ -562,6 +568,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <div class="kicker">{E(breg)}</div><h1>{E(title or a)}</h1><p>{E(sub)}</p><p style="margin-top:8px">Связь с родом: {E(c)}.</p></div></div>
 {history_section(k)}
 {build_documents.teaser(k, "../../", True)}
+{build_residents.block(k, "../../", RES)}
 {ptab}"""
         write(f"places/{k}/index.html", page("../../", "places", f"{title or a} — Род Осышных", body_))
 

@@ -41,7 +41,10 @@ function tabs(){const t=$("#tabs");if(P.length<2){t.style.display="none";return;
  t.innerHTML=P.map((p,i)=>`<a href="#${i}" data-i="${i}" class="${i===cur?'on':''}">${esc(p.name)} <span style="opacity:.7">${p.rows.length}</span></a>`).join("");
  t.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();cur=+a.dataset.i;lim=200;tabs();head();draw();});}
 function head(){const p=P[cur];$("#ix thead").innerHTML="<tr><th>Скан</th>"+p.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";}
-function scan(x,n){if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
+function scan(x,n){if(MODE==="gen"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""&&p.fs?p.fs+x[n+1]:"";
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ return a||(x[n+2]?`<span style="color:var(--dim)">файл ${esc(x[n+2])}</span>`:"");}
+ if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
  return x[n]?`<span style="color:var(--dim)">файл ${esc(x[n])}</span>`:"";}
 function draw(){const p=P[cur],n=p.cols.length,q=norm($("#q").value.trim());
  const ws=q?q.split(/\s+/):[];

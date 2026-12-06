@@ -88,7 +88,7 @@ def rev_strip(pl):
 
 def links(d, root, key=None):
     out = []
-    ix = build_indexes.index_map().get((key, d["k"], d["y1"])) if key else None
+    ix = build_indexes.index_map().get((key, d["k"], d["y1"])) if key and d["st"] in ("full", "part") and not d.get("noix") else None
     if ix:
         out.append(f'<a href="{E(root + ix)}"><b>Поимённый индекс</b></a>')
     for t, u in d["l"]:

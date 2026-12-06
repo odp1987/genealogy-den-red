@@ -4,6 +4,7 @@
 (выгружаются из рабочей базы скриптом export_site_data.py)."""
 import json, re, html, datetime, urllib.parse
 import build_persons
+import build_documents
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "krasnopolye_1850.json"
@@ -343,7 +344,8 @@ def build(trees, SITE, TREES_DIR):
     places = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Населённые пункты</div>
 <h1>Населённые пункты</h1><p>Сёла, слободы и хутора, где жили предки рода и их соседи. По каждому собираем источники, дворы и фамилии.</p></div></div>
-<section><div class="wrap"><h2>Исследованные</h2><p class="sec-sub">Данные внесены в базу, у дворов есть ссылки на сканы.</p>
+<section><div class="wrap"><div class="note"><b>Метрические книги и ревизии по сёлам.</b> Перечень всех известных нам документов по каждому населённому пункту: что разобрано, что есть сканом, где известен только шифр и чего нет. <a href="documents/">Открыть перечень</a></div>
+<h2>Исследованные</h2><p class="sec-sub">Данные внесены в базу, у дворов есть ссылки на сканы.</p>
 <div class="grid g4">{place_cards.replace('href="places/', 'href="')}</div>
 <h2 style="margin-top:46px">Ревизия 1850 года по населённым пунктам</h2><p class="sec-sub">9-я ревизия, плёнка FamilySearch 103500928. Женщин в сказке меньше, потому что часть листов учитывает только мужской пол.</p>
 <div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th class="num">Жителей</th><th class="num">Мужчин</th><th class="num">Женщин</th><th class="num">Дворов</th></tr></thead><tbody>{rows}</tbody></table></div>
@@ -409,6 +411,7 @@ const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("
 <section class="alt"><div class="wrap"><h2>Источники по Краснополью</h2><p class="sec-sub">Что найдено и насколько разобрано.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th>Состояние</th></tr></thead><tbody>{src_rows}</tbody></table></div></div></section>
 {history_section("krasnopolye")}
+{build_documents.teaser("krasnopolye", "../../", True)}
 <section id="dvory"><div class="wrap"><h2>Дворы по ревизии 1850 года</h2>
 <p class="sec-sub">Все {tot['households']} дворов Краснополья и округи. Номер семьи взят из сказки, ссылка открывает скан листа.</p>
 <div class="note">Знак <span class="q">?</span> у фамилии значит, что чтение фамилии остаётся неуверенным и после сверки с ревизиями 1835 и 1858 годов: таких фамилий {sum(1 for x in D['surnames'] if x[3])}. Отчества даны так, как в документе.</div>
@@ -458,6 +461,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <section class="alt"><div class="wrap"><h2>Источники по Краснянке</h2><p class="sec-sub">Архивные копии из Государственного архива Саратовской области.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив</th><th>Примечание</th></tr></thead><tbody>{krn_rows}</tbody></table></div></div></section>
 {history_section("krasnyanka")}
+{build_documents.teaser("krasnyanka", "../../")}
 <section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
     write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
@@ -481,6 +485,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <a class="card" href="https://munino.ru/people/" target="_blank" rel="noopener"><h3 style="font-size:19px">Люди села ↗</h3><p>Среди них Пётр Ефимович Осышный.</p></a></div>
 </div></div></section>
 {history_section("munino", True)}
+{build_documents.teaser("munino", "../../")}
 <section><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Заметка</th></tr></thead><tbody>{mrows}</tbody></table></div>
 <div class="btns" style="margin-top:18px"><a class="btn l" href="../../tree/">Смотреть на древе</a></div></div></section>"""
@@ -498,6 +503,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / {E(title or a)}</div>
 <div class="kicker">{E(breg)}</div><h1>{E(title or a)}</h1><p>{E(sub)}</p><p style="margin-top:8px">Связь с родом: {E(c)}.</p></div></div>
 {history_section(k)}
+{build_documents.teaser(k, "../../", True)}
 {ptab}"""
         write(f"places/{k}/index.html", page("../../", "places", f"{title or a} — Род Осышных", body_))
 
@@ -544,7 +550,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <h1>Источники</h1><p>Документы, на которых стоит исследование: ревизские сказки, метрические книги, присяги, семейные записи. У каждого указаны архив и шифр.</p></div></div>
 <section><div class="wrap"><h2>Архивные документы</h2><p class="sec-sub">Номер после «FS» означает плёнку FamilySearch. Число записей показывает, сколько упоминаний внесено в базу.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th class="hide-s">Описание</th><th class="num">Записей</th><th>Состояние</th></tr></thead><tbody>{arows}</tbody></table></div>
-<p style="margin-top:16px"><a class="btn l" href="{SCAN_FOLDER}" target="_blank" rel="noopener">Сканы ревизских сказок на Яндекс.Диске ↗</a></p></div></section>
+<p style="margin-top:16px"><a class="btn l" href="../places/documents/">Метрические книги и ревизии по сёлам</a> <a class="btn l" href="{SCAN_FOLDER}" target="_blank" rel="noopener">Сканы ревизских сказок на Яндекс.Диске ↗</a></p></div></section>
 <section class="alt"><div class="wrap"><h2>Индексы FamilySearch</h2><p class="sec-sub">Записи с фамилией Осычный и её вариантами из готовых индексов. Это подсказки: каждая запись сверяется с изображением.</p>
 <div class="tw"><table class="t"><thead><tr><th>Коллекция</th><th>Места</th><th>Архив</th><th class="num">Записей</th></tr></thead><tbody>{frows}</tbody></table></div></div></section>
 <section><div class="wrap"><h2>Источники древа рода</h2><p class="sec-sub">Сколько персон древа опирается на каждый источник. Даты из Родословной 2006 года считаются предварительными, пока не подтверждены документом.</p>
@@ -555,6 +561,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>Краснополья, Рясного и Закобылья в реестрах 1660–1664 годов нет: полк тогда состоял из Сум, Сироватки и Ворожбы, Краснопольской сотни ещё не было. Фамилий Осичный (Осика), Тарасенко и Голиченко в реестрах нет.</p>
 <p>Совпадения с фамилиями исследования: Мирон Шпаков, мещанин, реестр 1660 года, л. 525 об. (с. 37 издания); Ивашко Дзюбаний, козак, реестр 1664 года, «список А», л. 129 (с. 216). Тождество с краснопольскими семьями XVIII века не доказано. Козак Мартын Краснополец (1660–1664, л. 495 об., 383 об., 270 об., 125, 23 об.) носит прозвище выходца из какого-то Краснополя, к нашему Краснополью оно не относится.</p></div></div></section>"""
     write("sources/index.html", page("../", "sources", "Источники — Род Осышных", srcp))
+    build_documents.build(write, page)
 
     # ---------- Об исследовании
     about = f"""

@@ -50,6 +50,10 @@ RESEARCHER = ("Денис", "Осышный")
 LIVING_NAMES = {}       # ptr -> настоящее имя; только для чистки открытой выгрузки, в данные страниц не попадает
 # Решение пользователя 06.12.2026 (вопрос В27): ныне живущих показываем на сайте с именами, годами и местами.
 # Скрываются только люди из этого списка (их сведения не публикуются до отдельного решения).
+# Полностью удалены с сайта по решению пользователя 06.12.2026 (запись убрана из tools/trees/Осышные.ged).
+# Проверка в конце сборки: ни одна из строк ниже не должна попасть в site/.
+REMOVED_PEOPLE_MARKERS = ["Наталья Александровна", "Наталья /Маложиленко/", "Наталья Маложиленко", "Наталья Осышная",
+                          "1963-02-16", "16 FEB 1963", "Наталией", "по Наталии"]
 HIDE_LIVING = {"I030"}   # Милина М. М. — не публиковать до ответа пользователя
 
 def _year(s):
@@ -779,7 +783,9 @@ geds = {name: base64.b64encode(t.encode("utf-8")).decode() for name, t in pub.it
 # открытая выгрузка древа: без сведений о живущих
 (SITE / "osyshnye-v7.ged").write_text(pub["Осышные" if "Осышные" in pub else list(pub)[0]], encoding="utf-8")
 import build_pages
-OUT.write_text(TPL.replace("__NAVCSS__", build_pages.NAV_CSS).replace("__NAV__", build_pages.nav("../", "people")).replace("__DATA__", payload).replace("__GEDS__", json.dumps(geds)), encoding="utf-8")
+_LEGAL_BAR = ('<div style="max-width:1180px;margin:24px auto 0;padding:12px 24px 20px;font-size:13px;color:#6f685b;'
+              'border-top:1px solid #ddd2bd">' + build_pages.LEGAL + '</div>')
+OUT.write_text(TPL.replace("__NAVCSS__", build_pages.NAV_CSS).replace("__NAV__", build_pages.nav("../", "people")).replace("__DATA__", payload).replace("__GEDS__", json.dumps(geds)).replace("</body>", _LEGAL_BAR + "</body>", 1), encoding="utf-8")
 print(f"OK: {OUT} ({OUT.stat().st_size} bytes), trees={list(trees)}")
 
 # ===== Страница древа: схема Topola (предки и потомки выбранного человека) =====
@@ -850,9 +856,22 @@ var m=location.hash.match(/^#p(\d+)$/);if(m&&by[+m[1]])go(m[1]);else showInfo(+S
 </script>"""
 _pg = build_pages.page("../", "tree", "Древо рода Осышных", TREE_BODY, "")
 _pg = _pg.replace("</head>", "<style>" + TREE_CSS + "</style></head>", 1)
-_pg = re.sub(r"<footer>.*?</footer>", "", _pg, flags=re.S)
+_pg = re.sub(r"<footer>.*?</footer>", "", _pg, flags=re.S).replace("</body>", _LEGAL_BAR + "</body>", 1)
 _pg = _pg.replace("</body>", TREE_JS.replace("__DATA__", json.dumps(tdata, ensure_ascii=False).replace("</", "<\\/")).replace("__TJSON__", json.dumps(tjson, ensure_ascii=False).replace("</", "<\\/")).replace("__START__", str(_start["id"])) + "</body>", 1)
 TREE_OUT.write_text(_pg, encoding="utf-8")
 print(f"OK: {TREE_OUT} ({TREE_OUT.stat().st_size} bytes)")
 
 build_pages.build(trees, SITE, TREES_DIR)
+
+# Проверка скрытых людей: если сведения о них где-то остались, сборка падает.
+_bad = []
+for _f in SITE.rglob("*"):
+    if _f.is_file() and _f.suffix in (".html", ".ged", ".json", ".js", ".tsv", ".txt", ".csv"):
+        _tx = _f.read_text(encoding="utf-8", errors="ignore")
+        for _b in re.findall(r'"([A-Za-z0-9+/=]{200,})"', _tx):   # встроенные base64-выгрузки GEDCOM
+            try: _tx += base64.b64decode(_b).decode("utf-8", "ignore")
+            except Exception: pass
+        _bad += [f"{_f}: {m}" for m in REMOVED_PEOPLE_MARKERS if m in _tx]
+if _bad:
+    raise SystemExit("Сведения скрытых людей попали на сайт:\n" + "\n".join(_bad[:20]))
+print("OK: проверка скрытых людей пройдена")

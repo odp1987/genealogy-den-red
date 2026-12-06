@@ -70,6 +70,12 @@ table.t tbody tr:hover td{background:#faf5ea}
 .prose{max-width:800px}.prose p{margin:0 0 14px}.prose h2{margin:34px 0 10px;font-size:26px}.prose ul{padding-left:22px;margin:0 0 14px}.prose li{margin:5px 0}
 footer{background:#23201b;color:#bfb49f;padding:34px 0;font-size:14px}footer a{color:#e3d9c6}
 footer .fg{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+footer .legal{margin-top:18px;padding-top:14px;border-top:1px solid #3a352d;font-size:13px;color:#a99f8b}
+.cform{display:grid;gap:14px;max-width:640px}.cform label{display:grid;gap:5px;font-weight:600;font-size:15px}
+.cform input,.cform select,.cform textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--tx)}
+.cform textarea{min-height:170px;resize:vertical}.cform .chk{display:flex;gap:9px;align-items:flex-start;font-weight:400}.cform .chk input{margin-top:5px}
+.cform .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}.cmsg{padding:12px 14px;border-radius:8px;margin:0 0 16px}.cmsg.ok{background:#e3efe9;color:#1f4a3d}.cmsg.err{background:#f6e1dc;color:#6e2618}
+.cform button{justify-self:start;font:600 15px/1 inherit;padding:11px 20px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}

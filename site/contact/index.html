@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обращение — Род Осышных</title>
+<meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где жили его предки. Ревизские сказки, метрические книги, ссылки на источники.">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body>
+<div class="nav"><div class="in"><a class="brand" href="../">Род <i>Осышных</i></a><nav><a href="../rod/">Род</a><a href="../tree/">Древо</a><a href="../people/">Справочник</a><a href="../places/">Населённые пункты</a><a href="../persons/">Жители</a><a href="../families/">Семьи</a><a href="../surnames/">Фамилии</a><a href="../sources/">Источники</a><a href="../about/">Об исследовании</a></nav></div></div>
+<div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Обращение</div>
+<h1>Обращение к исследователю</h1><p>Сообщите об ошибке, о сведениях, которые нужно скрыть или удалить, или о своих документах.</p></div></div>
+<section><div class="wrap"><div class="prose">
+<p>Если какие-либо сведения на сайте, по вашему мнению, нарушают законодательство Российской Федерации (в том числе о персональных данных) или ваши права, сообщите об этом через <a href="/contact/">форму обращения</a> или напишите Денису Осышному: <a href="mailto:odp1987@mail.ru">odp1987@mail.ru</a>. Каждое обращение регистрируется и рассматривается, сведения при необходимости скрываются или удаляются.</p>
+<div id="cres" hidden></div>
+<form class="cform" id="cform" method="post" action="send.php">
+<label>Тема
+<select name="topic" required>
+<option value="removal">Просьба скрыть или удалить сведения</option>
+<option value="law">Нарушение законодательства РФ</option>
+<option value="error">Ошибка на сайте</option>
+<option value="relative">Родственник, документы, фотографии</option>
+<option value="other">Другое</option>
+</select></label>
+<label>Ваше имя<input name="name" maxlength="200" required autocomplete="name"></label>
+<label>Электронная почта для ответа<input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+<label>Страница сайта, о которой идёт речь (если есть)<input name="page" maxlength="500" placeholder="https://genealogy.den-red.ru/..."></label>
+<label>Сообщение<textarea name="message" maxlength="5000" required></textarea></label>
+<div class="hp" aria-hidden="true"><label>Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" name="consent" value="1" required><span>Согласен(на) на обработку указанных мной данных (имя, почта, текст обращения) исследователем Денисом Осышным только для рассмотрения обращения и ответа на него.</span></label>
+<button type="submit">Отправить</button>
+</form>
+<p style="font-size:14px;color:var(--dim);margin-top:18px">Обращение сохраняется в журнале на сервере сайта с датой, временем и адресом отправки. Если форма не работает, напишите на <a href="mailto:odp1987@mail.ru">odp1987@mail.ru</a>.</p>
+</div></div></section>
+<footer><div class="wrap fg">
+<div><b style="color:#fff;font-family:Georgia,serif;font-size:17px">Род Осышных</b><br>Генеалогическое исследование Дениса Осышного.<br>Обновлено 06.12.2026.</div>
+<div><a href="../sources/">Источники</a> · <a href="../about/">Об исследовании</a> · <a href="../osyshnye-v7.ged" download>GEDCOM 7.0</a><br>
+Каждый факт на сайте опирается на документ. Нашли ошибку или родственника — напишите исследователю.</div>
+</div>
+<div class="wrap legal">Если какие-либо сведения на сайте, по вашему мнению, нарушают законодательство Российской Федерации (в том числе о персональных данных) или ваши права, сообщите об этом через <a href="/contact/">форму обращения</a> или напишите Денису Осышному: <a href="mailto:odp1987@mail.ru">odp1987@mail.ru</a>. Каждое обращение регистрируется и рассматривается, сведения при необходимости скрываются или удаляются.</div></footer>
+<script>
+(function(){var f=document.getElementById("cform"),r=document.getElementById("cres");
+function show(ok,t){r.hidden=false;r.className="cmsg "+(ok?"ok":"err");r.textContent=t;r.scrollIntoView({block:"center"})}
+var q=new URLSearchParams(location.search);if(q.get("ok"))show(true,"Обращение принято, номер "+q.get("ok")+". Спасибо!");if(q.get("err"))show(false,"Не удалось отправить обращение. Напишите на odp1987@mail.ru.");
+var pg=document.referrer;if(pg&&pg.indexOf(location.host)>=0&&pg.indexOf("/contact/")<0)f.page.value=pg;
+f.addEventListener("submit",function(e){e.preventDefault();var b=f.querySelector("button");b.disabled=true;
+fetch("send.php",{method:"POST",body:new FormData(f),headers:{"Accept":"application/json"}}).then(function(x){return x.json()}).then(function(j){
+if(j.ok){f.reset();show(true,"Обращение принято, номер "+j.id+". Спасибо! Ответ придёт на указанную почту.")}else show(false,j.error||"Ошибка отправки.")
+}).catch(function(){show(false,"Не удалось отправить обращение. Напишите на odp1987@mail.ru.")}).finally(function(){b.disabled=false})});
+})();
+</script>
+</body></html>

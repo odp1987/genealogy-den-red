@@ -13,6 +13,14 @@ SCAN_1850 = SCAN_BASE + "103500928 - 9 РС Краснополье/"
 SCAN_FOLDER = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A"
 E = html.escape
 
+CONTACT_EMAIL = "odp1987@mail.ru"
+# Правовая оговорка (решение пользователя 06.12.2026): контакт для обращений — Денис Осышный.
+LEGAL = ("Если какие-либо сведения на сайте, по вашему мнению, нарушают законодательство Российской Федерации "
+         "(в том числе о персональных данных) или ваши права, сообщите об этом через "
+         '<a href="/contact/">форму обращения</a> или напишите Денису Осышному: '
+         f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Каждое обращение регистрируется и рассматривается, '
+         "сведения при необходимости скрываются или удаляются.")
+
 MENU = [("rod/", "rod", "Род"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
         ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("families/", "families", "Семьи"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
@@ -27,6 +35,44 @@ NAV_CSS = """.nav{background:#23201b;color:#f3ead9}
 .nav nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav nav a.on{color:#23201b;background:#d9a441;font-weight:600}
 @media(max-width:820px){.nav .in{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px 8px}.nav nav{margin-left:-8px;max-width:100%}}"""
+
+
+CONTACT_BODY = f"""<div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Обращение</div>
+<h1>Обращение к исследователю</h1><p>Сообщите об ошибке, о сведениях, которые нужно скрыть или удалить, или о своих документах.</p></div></div>
+<section><div class="wrap"><div class="prose">
+<p>{LEGAL}</p>
+<div id="cres" hidden></div>
+<form class="cform" id="cform" method="post" action="send.php">
+<label>Тема
+<select name="topic" required>
+<option value="removal">Просьба скрыть или удалить сведения</option>
+<option value="law">Нарушение законодательства РФ</option>
+<option value="error">Ошибка на сайте</option>
+<option value="relative">Родственник, документы, фотографии</option>
+<option value="other">Другое</option>
+</select></label>
+<label>Ваше имя<input name="name" maxlength="200" required autocomplete="name"></label>
+<label>Электронная почта для ответа<input name="email" type="email" maxlength="200" required autocomplete="email"></label>
+<label>Страница сайта, о которой идёт речь (если есть)<input name="page" maxlength="500" placeholder="https://genealogy.den-red.ru/..."></label>
+<label>Сообщение<textarea name="message" maxlength="5000" required></textarea></label>
+<div class="hp" aria-hidden="true"><label>Не заполняйте<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="chk"><input type="checkbox" name="consent" value="1" required><span>Согласен(на) на обработку указанных мной данных (имя, почта, текст обращения) исследователем Денисом Осышным только для рассмотрения обращения и ответа на него.</span></label>
+<button type="submit">Отправить</button>
+</form>
+<p style="font-size:14px;color:var(--dim);margin-top:18px">Обращение сохраняется в журнале на сервере сайта с датой, временем и адресом отправки. Если форма не работает, напишите на <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>.</p>
+</div></div></section>"""
+
+CONTACT_JS = """<script>
+(function(){var f=document.getElementById("cform"),r=document.getElementById("cres");
+function show(ok,t){r.hidden=false;r.className="cmsg "+(ok?"ok":"err");r.textContent=t;r.scrollIntoView({block:"center"})}
+var q=new URLSearchParams(location.search);if(q.get("ok"))show(true,"Обращение принято, номер "+q.get("ok")+". Спасибо!");if(q.get("err"))show(false,"Не удалось отправить обращение. Напишите на odp1987@mail.ru.");
+var pg=document.referrer;if(pg&&pg.indexOf(location.host)>=0&&pg.indexOf("/contact/")<0)f.page.value=pg;
+f.addEventListener("submit",function(e){e.preventDefault();var b=f.querySelector("button");b.disabled=true;
+fetch("send.php",{method:"POST",body:new FormData(f),headers:{"Accept":"application/json"}}).then(function(x){return x.json()}).then(function(j){
+if(j.ok){f.reset();show(true,"Обращение принято, номер "+j.id+". Спасибо! Ответ придёт на указанную почту.")}else show(false,j.error||"Ошибка отправки.")
+}).catch(function(){show(false,"Не удалось отправить обращение. Напишите на odp1987@mail.ru.")}).finally(function(){b.disabled=false})});
+})();
+</script>"""
 
 def nav(root, active):
     links = "".join(f'<a href="{root}{href}"{" class=on" if key == active else ""}>{E(t)}</a>' for href, key, t in MENU)
@@ -95,6 +141,12 @@ table.t tbody tr:hover td{background:#faf5ea}
 .prose{max-width:800px}.prose p{margin:0 0 14px}.prose h2{margin:34px 0 10px;font-size:26px}.prose ul{padding-left:22px;margin:0 0 14px}.prose li{margin:5px 0}
 footer{background:#23201b;color:#bfb49f;padding:34px 0;font-size:14px}footer a{color:#e3d9c6}
 footer .fg{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}
+footer .legal{margin-top:18px;padding-top:14px;border-top:1px solid #3a352d;font-size:13px;color:#a99f8b}
+.cform{display:grid;gap:14px;max-width:640px}.cform label{display:grid;gap:5px;font-weight:600;font-size:15px}
+.cform input,.cform select,.cform textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--tx)}
+.cform textarea{min-height:170px;resize:vertical}.cform .chk{display:flex;gap:9px;align-items:flex-start;font-weight:400}.cform .chk input{margin-top:5px}
+.cform .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}.cmsg{padding:12px 14px;border-radius:8px;margin:0 0 16px}.cmsg.ok{background:#e3efe9;color:#1f4a3d}.cmsg.err{background:#f6e1dc;color:#6e2618}
+.cform button{justify-self:start;font:600 15px/1 inherit;padding:11px 20px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:20px}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
@@ -151,7 +203,8 @@ def page(root, active, title, body, script=""):
 <div><b style="color:#fff;font-family:Georgia,serif;font-size:17px">Род Осышных</b><br>Генеалогическое исследование Дениса Осышного.<br>Обновлено {upd}.</div>
 <div><a href="{root}sources/">Источники</a> · <a href="{root}about/">Об исследовании</a> · <a href="{root}osyshnye-v7.ged" download>GEDCOM 7.0</a><br>
 Каждый факт на сайте опирается на документ. Нашли ошибку или родственника — напишите исследователю.</div>
-</div></footer>
+</div>
+<div class="wrap legal">{LEGAL}</div></footer>
 {script}
 </body></html>"""
 
@@ -589,8 +642,13 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p><a class="btn l" href="../osyshnye-v7.ged" download>Скачать древо, GEDCOM 7.0</a></p>
 <p>Рабочая база жителей ({num(tot['persons'])} персон) ведётся в webtrees, вход для участников исследования. На сайте те же люди открыты в разделе <a href="../persons/">«Жители»</a>.</p>
 <h2>Как помочь</h2>
-<p>Сведения о живущих людях на сайте не публикуются: в древе они показаны без имён и дат.</p>
+<p>Сведения о ныне живущих родственниках публикуются только с согласия семьи; часть людей скрыта полностью.</p>
 <p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, напишите исследователю. Особенно нужны метрические записи Краснянки 1880–1890-х годов и скан присяги 1762 года.</p>
+<h2 id="legal">Правовая оговорка</h2>
+<p>{LEGAL}</p>
+<p><a class="btn l" href="../contact/">Написать обращение</a></p>
 </div></div></section>"""
     write("about/index.html", page("../", "about", "Об исследовании — Род Осышных", about))
+    write("contact/index.html", page("../", "contact", "Обращение — Род Осышных", CONTACT_BODY, CONTACT_JS))
+    write("contact/send.php", (Path(__file__).resolve().parent / "contact" / "send.php").read_text(encoding="utf-8"))
     build_persons.build(SITE, page, num)

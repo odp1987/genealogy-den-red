@@ -160,6 +160,6 @@ def teaser(key, root, alt=False):
                    f'со ссылкой на кадр.</p><div class="dmini">{ch}</div>')
     pills = " ".join(f'{pill(k)} <span style="margin-right:8px">{cnt[k]}</span>' for k in STATUS if k in cnt)
     return f"""<style>{CSS}</style><section{' class="alt"' if alt else ''} id="documents"><div class="wrap"><h2>Метрические книги и ревизии</h2>
-<p class="sec-sub">Что найдено по селу, что разобрано и чего пока нет: {len(pl['docs'])} строк перечня.</p>
+<p class="sec-sub">Что найдено по селу, что разобрано и чего пока нет: {len(pl['docs'])} {'строка' if len(pl['docs']) % 10 == 1 and len(pl['docs']) % 100 != 11 else 'строки' if 2 <= len(pl['docs']) % 10 <= 4 and not 12 <= len(pl['docs']) % 100 <= 14 else 'строк'} перечня.</p>
 <div class="dmini" style="align-items:center">{pills}</div>
 <p><a class="btn" href="{root}places/documents/#{key}">Открыть перечень документов</a></p>{ix_html}</div></section>"""

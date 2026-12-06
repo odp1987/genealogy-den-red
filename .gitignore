@@ -2,3 +2,4 @@
 Thumbs.db
 .last-deployed
 __pycache__/
+venv/

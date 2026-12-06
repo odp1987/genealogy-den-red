@@ -24,6 +24,7 @@ PLACE_RES = [
     ("Новоузенск", "Новоузенск"), ("Чёрная Падина", "Ч[её]рн\w? Падин"),
     ("Мунино", "Мунино"), ("Саратов", "Саратов"), ("Новорепное", "Новорепно"),
     ("Орлов-Гай", "Орлов-?Гай"), ("Антоновка", "Антоновк"), ("Казахстан", "Казахстан"),
+    ("Гиагинская", "Гиагинск"),
 ]
 # Сканы ревизских сказок на Яндекс.Диске семьи: плёнка FamilySearch -> папка.
 SCAN_BASE = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/Ахтырка и Сумская Волость/Краснополье/Краснополье_РС/"
@@ -33,8 +34,16 @@ SCAN_DIRS = {
     "005681981": "005681981 - 8 РС Краснополье 1835", "103500928": "103500928 - 9 РС Краснополье",
 }
 SCAN_ALT = {"110303759": "https://disk.yandex.ru/d/eqdD-JMGducwhQ/"}   # плёнки в других общих папках
+URL_RE = re.compile(r"\s*(https?://\S+)")
+def src_text(src):
+    """Подпись источника без адреса (адрес уходит в ссылку)."""
+    return URL_RE.sub("", src or "").strip()
+
 def src_url(src):
-    """Ссылка на скан, если источник назван как «... FS <плёнка>, ... кадр <NNNNN>)»."""
+    """Ссылка на скан: адрес из самой строки источника (напр. «Яндекс Архив»)
+    или, если источник назван как «... FS <плёнка>, ... кадр <NNNNN>)», путь на Яндекс.Диске."""
+    u = URL_RE.search(src or "")
+    if u: return u.group(1)
     m = re.search(r"FS (\d{9})\b.*?кадр (\d{5})", src or "")
     if m and m.group(1) in SCAN_ALT: return SCAN_ALT[m.group(1)] + m.group(1) + "_" + m.group(2) + ".jpg"
     if not m or m.group(1) not in SCAN_DIRS: return ""
@@ -199,7 +208,7 @@ def parse_ged(ged_path):
         data.append(dict(
             id=i + 1, name=pp["name"], last=pp["last"], givn=pp["givn"], ptr=pp["ptr"].strip("@"),
             birt=pp["birt"], deat=pp["deat"], note=pp["note"],
-            srcs=pp["srcs"], srcu=[src_url(x) for x in pp["srcs"]], branch=pp["branch"] or "прочее",
+            srcs=[src_text(x) for x in pp["srcs"]], srcu=[src_url(x) for x in pp["srcs"]], branch=pp["branch"] or "прочее",
         place=place_of(pp["note"]),
             parents=[x + 1 for x in parents_of.get(i, []) if x is not None],
             spouses=sorted(x + 1 for x in spouses.get(i, [])),

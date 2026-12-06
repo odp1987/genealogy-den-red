@@ -140,7 +140,7 @@ function f(){const on=new Set(cb.filter(c=>c.checked).map(c=>c.value));
  document.querySelectorAll('tr[data-st]').forEach(r=>r.style.display=on.has(r.dataset.st)?'':'none');}
 cb.forEach(c=>c.addEventListener('change',f));
 </script>"""
-    write("places/documents/index.html", page("../../", "places", "Метрические книги и ревизии по сёлам — Род Осышных", body, script))
+    write("places/documents/index.html", page("../../", "places", "Метрические книги и ревизии по сёлам — Сёла и семьи", body, script))
 
 
 def teaser(key, root, alt=False):

@@ -228,7 +228,7 @@ payload = json.dumps(trees, ensure_ascii=False)
 TPL = """<!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=yes">
-<title>Справочник рода — Род Осышных</title>
+<title>Справочник рода Осышных — Сёла и семьи</title>
 <style>
 :root{--bg:#f6f1e6;--card:#fffdf8;--line:#ddd2bd;--tx:#23201b;--dim:#6f685b;--acc:#8c3b2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}

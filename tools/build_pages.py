@@ -12,6 +12,10 @@ SCAN_BASE = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/Ахтырка и Сумс�
 SCAN_1850 = SCAN_BASE + "103500928 - 9 РС Краснополье/"
 SCAN_FOLDER = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A"
 E = html.escape
+# Название сайта (В48, 06.12.2026): сайт про все сёла и их жителей, род Осышных — один из разделов.
+SITE_NAME = "Сёла и семьи"
+SITE_BRAND = "Сёла <i>и семьи</i>"
+HOME_H1 = "Сёла и их жители по архивным документам"
 
 CONTACT_EMAIL = "odp1987@mail.ru"
 # Правовая оговорка (решение пользователя 06.12.2026): контакт для обращений — Денис Осышный.
@@ -76,7 +80,7 @@ if(j.ok){f.reset();show(true,"Обращение принято, номер "+j.
 
 def nav(root, active):
     links = "".join(f'<a href="{root}{href}"{" class=on" if key == active else ""}>{E(t)}</a>' for href, key, t in MENU)
-    return f'<div class="nav"><div class="in"><a class="brand" href="{root}">Род <i>Осышных</i></a><nav>{links}</nav></div></div>'
+    return f'<div class="nav"><div class="in"><a class="brand" href="{root}">{SITE_BRAND}</a><nav>{links}</nav></div></div>'
 
 CSS = NAV_CSS + """
 :root{--bg:#f6f1e6;--card:#fffdf8;--line:#ddd2bd;--tx:#23201b;--dim:#6f685b;--acc:#8c3b2a;--green:#2f5d50;--gold:#d9a441;--soft:#efe6d3}
@@ -200,7 +204,7 @@ def page(root, active, title, body, script=""):
 {nav(root, active)}
 {body}
 <footer><div class="wrap fg">
-<div><b style="color:#fff;font-family:Georgia,serif;font-size:17px">Род Осышных</b><br>Генеалогическое исследование Дениса Осышного.<br>Обновлено {upd}.</div>
+<div><b style="color:#fff;font-family:Georgia,serif;font-size:17px">{SITE_NAME}</b><br>Генеалогическое исследование Дениса Осышного.<br>Обновлено {upd}.</div>
 <div><a href="{root}sources/">Источники</a> · <a href="{root}about/">Об исследовании</a> · <a href="{root}osyshnye-v7.ged" download>GEDCOM 7.0</a><br>
 Каждый факт на сайте опирается на документ. Нашли ошибку или родственника — напишите исследователю.</div>
 </div>
@@ -328,9 +332,9 @@ def build(trees, SITE, TREES_DIR):
     home = f"""
 <div class="hero"><div class="wrap">
 <div class="kicker">Генеалогическое исследование Дениса Осышного</div>
-<h1>Род Осышных и сёла его предков</h1>
-<p class="lead">{len(chain)} поколений одной семьи: от слободы Краснополье Ахтырского уезда до саратовского Заволжья. А вместе с ними их соседи: все дворы и фамилии по ревизским сказкам. У каждого факта есть ссылка на документ.</p>
-<div class="btns"><a class="btn p" href="tree/">Открыть древо</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
+<h1>{HOME_H1}</h1>
+<p class="lead">Краснополье и Салтов на Слобожанщине, Краснянка и Салтово в Заволжье и соседние сёла: все жители по ревизиям, переписям и метрическим книгам, по строке на человека, со ссылкой на скан. Среди них род Осышных: {len(chain)} поколений от Краснополья до саратовского Заволжья.</p>
+<div class="btns"><a class="btn p" href="places/#residents">Жители по сёлам</a><a class="btn s" href="tree/">Древо рода</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
 <div class="stats">
 <div><b>{len(chain)}</b><span>поколений прямой линии</span></div>
 <div><b>{len(people)}</b><span>человека в древе рода</span></div>
@@ -371,7 +375,7 @@ def build(trees, SITE, TREES_DIR):
 </div>
 <div class="btns" style="margin-top:24px"><a class="btn l" href="sources/">Список источников</a><a class="btn l" href="about/">Об исследовании</a></div>
 </div></section>"""
-    write("index.html", page("", "home", "Род Осышных — генеалогическое исследование Дениса Осышного", home))
+    write("index.html", page("", "home", f"{SITE_NAME} — генеалогическое исследование Дениса Осышного", home))
 
     # ---------- Род
     bcards = []
@@ -414,7 +418,7 @@ def build(trees, SITE, TREES_DIR):
 <section id="residents"><div class="wrap"><h2>Жители по документам</h2><p class="sec-sub">Каждый населённый пункт, который встречается в разобранных документах, есть ли там наши родственники или нет: все записанные люди, по строке на человека, со ссылкой на документ и кадр.</p>
 <div class="tw"><table class="t"><thead><tr><th>Населённый пункт</th><th>Где</th><th class="num">Записей о жителях</th><th>Список</th></tr></thead><tbody>{"".join(f'<tr><td><a href="{pl["key"]}/"><b>{E(pl["name"])}</b></a></td><td>{E(pl["reg"])}</td><td class="num">{num(RES[pl["key"]])}</td><td><a href="{pl["key"]}/people/">все жители</a></td></tr>' for pl in build_indexes.PLACE_LIST if RES.get(pl["key"]))}</tbody></table></div>
 <p style="margin-top:14px"><a class="btn l" href="indexes/">Индексы документов</a></p></div></section>"""
-    write("places/index.html", page("../", "places", "Населённые пункты — Род Осышных", places))
+    write("places/index.html", page("../", "places", f"Населённые пункты — {SITE_NAME}", places))
 
     # ---------- Краснопольская сотня 1762
     SOT = D.get("sotnya1762", [])
@@ -528,7 +532,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 {build_residents.block("krasnyanka", "../../", RES)}
 <section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
-    write("places/krasnyanka/index.html", page("../../", "places", "Краснянка (Слобода Красная) — Род Осышных", krn))
+    write("places/krasnyanka/index.html", page("../../", "places", f"Краснянка (Слобода Красная) — {SITE_NAME}", krn))
 
     # ---------- Мунино
     mun_people = [p for p in people if "Мунино" in (p["place"] or "") and not p.get("living")]
@@ -553,7 +557,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <section><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Заметка</th></tr></thead><tbody>{mrows}</tbody></table></div>
 <div class="btns" style="margin-top:18px"><a class="btn l" href="../../tree/">Смотреть на древе</a></div></div></section>"""
-    write("places/munino/index.html", page("../../", "places", "Село Мунино — Род Осышных", mun))
+    write("places/munino/index.html", page("../../", "places", f"Село Мунино — {SITE_NAME}", mun))
 
     # ---------- Связанные места: страница на каждое
     for a, breg, c, k, brs in BACKLOG:
@@ -570,7 +574,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 {build_documents.teaser(k, "../../", True)}
 {build_residents.block(k, "../../", RES)}
 {ptab}"""
-        write(f"places/{k}/index.html", page("../../", "places", f"{title or a} — Род Осышных", body_))
+        write(f"places/{k}/index.html", page("../../", "places", f"{title or a} — {SITE_NAME}", body_))
 
     # ---------- Фамилии
     sn = f"""
@@ -594,7 +598,7 @@ function draw(){const q=$("#q").value.trim().toLowerCase(),pl=$("#pl").value;
 document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.dataset.k;if(n===k)dir=-dir;else{k=n;dir=1}draw()});
 ["q","pl"].forEach(i=>$("#"+i).addEventListener("input",draw));draw();
 </script>""".replace("__S__", json.dumps(D["surnames"], ensure_ascii=False, separators=(",", ":"))).replace("__FAM__", json.dumps(FAMILY_SURNAMES, ensure_ascii=False))
-    write("surnames/index.html", page("../", "surnames", "Фамилии Краснополья и округи — Род Осышных", sn, sscript))
+    write("surnames/index.html", page("../", "surnames", f"Фамилии Краснополья и округи — {SITE_NAME}", sn, sscript))
 
     # ---------- Источники
     def st_pill(s):
@@ -625,7 +629,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>Упорядники О. Алфьоров, О. Різніченко. Київ: Інститут історії України НАН України, 2016. 534 с. ISBN 978-966-02-7886-8. Подлинник: РГАДА, ф. 210 (Разрядный приказ), Белгородский стол, д. 51.</p>
 <p>Краснополья, Рясного и Закобылья в реестрах 1660–1664 годов нет: полк тогда состоял из Сум, Сироватки и Ворожбы, Краснопольской сотни ещё не было. Фамилий Осичный (Осика), Тарасенко и Голиченко в реестрах нет.</p>
 <p>Совпадения с фамилиями исследования: Мирон Шпаков, мещанин, реестр 1660 года, л. 525 об. (с. 37 издания); Ивашко Дзюбаний, козак, реестр 1664 года, «список А», л. 129 (с. 216). Тождество с краснопольскими семьями XVIII века не доказано. Козак Мартын Краснополец (1660–1664, л. 495 об., 383 об., 270 об., 125, 23 об.) носит прозвище выходца из какого-то Краснополя, к нашему Краснополью оно не относится.</p></div></div></section>"""
-    write("sources/index.html", page("../", "sources", "Источники — Род Осышных", srcp))
+    write("sources/index.html", page("../", "sources", f"Источники — {SITE_NAME}", srcp))
     build_documents.build(write, page)
     build_indexes.build(write, page)
 
@@ -660,7 +664,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>{LEGAL}</p>
 <p><a class="btn l" href="../contact/">Написать обращение</a></p>
 </div></div></section>"""
-    write("about/index.html", page("../", "about", "Об исследовании — Род Осышных", about))
-    write("contact/index.html", page("../", "contact", "Обращение — Род Осышных", CONTACT_BODY, CONTACT_JS))
+    write("about/index.html", page("../", "about", f"Об исследовании — {SITE_NAME}", about))
+    write("contact/index.html", page("../", "contact", f"Обращение — {SITE_NAME}", CONTACT_BODY, CONTACT_JS))
     write("contact/send.php", (Path(__file__).resolve().parent / "contact" / "send.php").read_text(encoding="utf-8"))
     build_persons.build(SITE, page, num)

@@ -164,6 +164,7 @@ table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .e
 ul.hist{list-style:none;padding:0;margin:0 0 18px;border-left:2px solid var(--line)}
 ul.hist li{position:relative;padding:0 0 12px 22px;margin:0}
 ul.hist li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.essay p{text-align:justify;hyphens:auto}.essay h3{font-size:21px;margin:26px 0 10px}sup.fn{font-size:.72em;line-height:0;margin-left:1px}sup.fn a{text-decoration:none}.essay-src{font-size:14.5px;color:var(--dim);padding-left:24px}.essay-src li{margin:4px 0;overflow-wrap:anywhere}.essay-src li:target{background:#fbf3dc}
 .hist-wrap{max-width:900px}.hist-wrap h3{font-size:21px;margin:26px 0 12px}.hist-wrap a{overflow-wrap:anywhere}
 @media(max-width:640px){body{font-size:15.5px}.wrap{padding:0 16px}.hero{padding:40px 0 36px}section{padding:38px 0}.bar{grid-template-columns:110px 1fr 40px}.hide-s{display:none}}
 """
@@ -235,6 +236,7 @@ RELATED_MAIN = [
     ("Слобода Краснополье", "Ахтырский уезд Харьковской губернии, ныне Сумская область", "родина рода: Осычные в ревизиях 1782–1850 годов, присяга сотни 1762 года", "krasnopolye"),
     ("Краснянка (Слобода Красная)", "Новоузенский уезд Самарской губернии, ныне Ершовский район Саратовской области", "Осычные после переселения 1837 года, ревизия 1858 года, метрические книги 1841–1918", "krasnyanka"),
 ]
+import essays
 PLACES_MD = Path(__file__).resolve().parent / "data" / "places"
 
 def md_inline(s):
@@ -476,6 +478,7 @@ const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("
 </div></div></section>
 <section class="alt"><div class="wrap"><h2>Источники по Краснополью</h2><p class="sec-sub">Что найдено и насколько разобрано.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th>Состояние</th></tr></thead><tbody>{src_rows}</tbody></table></div></div></section>
+{essays.section("krasnopolye", "../../", True)}
 {history_section("krasnopolye")}
 {build_documents.teaser("krasnopolye", "../../", True)}
 {build_residents.block("krasnopolye", "../../", RES)}
@@ -527,6 +530,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 </div></div></section>
 <section class="alt"><div class="wrap"><h2>Источники по Краснянке</h2><p class="sec-sub">Архивные копии из Государственного архива Саратовской области.</p>
 <div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив</th><th>Примечание</th></tr></thead><tbody>{krn_rows}</tbody></table></div></div></section>
+{essays.section("krasnyanka", "../../", True)}
 {history_section("krasnyanka")}
 {build_documents.teaser("krasnyanka", "../../")}
 {build_residents.block("krasnyanka", "../../", RES)}
@@ -552,6 +556,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 <a class="card" href="https://munino.ru/history/" target="_blank" rel="noopener" style="margin-bottom:12px"><h3 style="font-size:19px">История села ↗</h3><p>Хронология с 1824 года со ссылками на архивные дела.</p></a>
 <a class="card" href="https://munino.ru/people/" target="_blank" rel="noopener"><h3 style="font-size:19px">Люди села ↗</h3><p>Среди них Пётр Ефимович Осышный.</p></a></div>
 </div></div></section>
+{essays.section("munino", "../../")}
 {history_section("munino", True)}
 {build_documents.teaser("munino", "../../")}
 <section><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
@@ -570,6 +575,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
         body_ = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / {E(title or a)}</div>
 <div class="kicker">{E(breg)}</div><h1>{E(title or a)}</h1><p>{E(sub)}</p><p style="margin-top:8px">Связь с родом: {E(c)}.</p></div></div>
+{essays.section(k, "../../", True)}
 {history_section(k)}
 {build_documents.teaser(k, "../../", True)}
 {build_residents.block(k, "../../", RES)}

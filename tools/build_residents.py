@@ -12,6 +12,7 @@
 Страницы: /places/<НП>/people/ (таблица + данные в data.js) и, для НП без своей страницы (page: auto в places.json),
 сама /places/<НП>/. Новые TSV подхватываются при пересборке: tools/sync_indexes.py, затем render_genealogy.py."""
 import html, json, re
+import essays
 from urllib.parse import quote
 from pathlib import Path
 import build_indexes as BI
@@ -310,7 +311,8 @@ def build(write, page, root_D):
         body = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / {E(p["name"])}</div>
 <div class="kicker">{E(p["reg"])}</div><h1>{E(p["name"])}</h1><p>{E(p.get("intro", ""))}</p></div></div>
-<section><div class="wrap"><h2>Жители по документам</h2><p class="sec-sub">{num(n)} записей из {len(docs)} документов, строка на человека, со ссылкой на кадр.</p>
+{essays.section(key, "../../")}
+<section class="alt"><div class="wrap"><h2>Жители по документам</h2><p class="sec-sub">{num(n)} записей из {len(docs)} документов, строка на человека, со ссылкой на кадр.</p>
 <div class="btns"><a class="btn p" href="people/">Открыть список жителей</a></div>
 <div class="tw" style="margin-top:18px"><table class="t"><thead><tr><th>Документ</th><th>Описание и шифр</th><th class="num">Записей о жителях</th><th>Полный индекс</th></tr></thead><tbody>{drows}</tbody></table></div>
 <div class="note" style="margin-top:18px">Исследование охватывает всех жителей каждого населённого пункта, который встречается в разобранных документах, есть ли там родственники рода или нет. Однофамильцы не обязательно родственники: тождество устанавливается только по документам. Новые документы добавляются по мере разбора.</div>

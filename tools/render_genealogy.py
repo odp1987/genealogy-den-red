@@ -48,6 +48,9 @@ def place_of(note):
 LIVING_AFTER = 1926      # родился позже и нет сведений о смерти -> считаем живущим
 RESEARCHER = ("Денис", "Осышный")
 LIVING_NAMES = {}       # ptr -> настоящее имя; только для чистки открытой выгрузки, в данные страниц не попадает
+# Решение пользователя 06.12.2026 (вопрос В27): ныне живущих показываем на сайте с именами, годами и местами.
+# Скрываются только люди из этого списка (их сведения не публикуются до отдельного решения).
+HIDE_LIVING = {"I030"}   # Милина М. М. — не публиковать до ответа пользователя
 
 def _year(s):
     m = re.search(r"\d{4}", s or "")
@@ -77,6 +80,10 @@ def hide_living(data, people):
         hint = [int(x) for x in re.findall(r"(?<![\d.])(1[6-9]\d\d)(?!\d)", d["note"])]
         old_doc = bool(re.search(r"РС 1[78]|\bРС\b|Присяга|пропал без вести|погиб|умер|похорон", txt, re.I)) or (hint and min(hint) <= LIVING_AFTER)
         d["living"] = (not pp["dead"]) and not old_doc and (y is None or y > LIVING_AFTER)
+        if d["living"] and d["ptr"] not in HIDE_LIVING:
+            d["living"] = False; d["alive"] = True   # живущий, но показывается полностью (В27)
+            if d["name"].startswith(RESEARCHER[0]) and d["last"] == RESEARCHER[1] and "оставитель древа" in d["note"]:
+                d["researcher"] = True
         if not d["living"]: continue
         is_res = d["name"].startswith(RESEARCHER[0]) and d["last"] == RESEARCHER[1] and "оставитель древа" in d["note"]
         fem = d["last"].endswith(("ая", "ва", "на")) or d["name"].split()[0].endswith(("а", "я"))

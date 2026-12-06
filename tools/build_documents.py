@@ -6,6 +6,7 @@ research/places/*.md). Страница: /places/documents/. Короткая с
 Сведения о людях на странице не выводятся: только документ, шифр и состояние работы."""
 import json, html
 from pathlib import Path
+import build_indexes
 
 E = html.escape
 DATA = Path(__file__).resolve().parent / "data" / "documents.json"
@@ -85,8 +86,11 @@ def rev_strip(pl):
     return f'<h3 style="font-size:17px;margin-top:22px">Ревизии</h3><div class="rstrip">{"".join(boxes)}</div>'
 
 
-def links(d, root):
+def links(d, root, key=None):
     out = []
+    ix = build_indexes.index_map().get((key, d["k"], d["y1"])) if key else None
+    if ix:
+        out.append(f'<a href="{E(root + ix)}"><b>Поимённый индекс</b></a>')
     for t, u in d["l"]:
         ext = u.startswith("http")
         href = u if ext else root + "places/documents/" + u   # внутренние ссылки заданы от /places/documents/
@@ -111,7 +115,7 @@ def build(write, page):
         rows = "".join(
             f'<tr data-st="{d["st"]}"><td class="num" style="white-space:nowrap">{E(d["y"])}</td><td class="k">{E(KIND.get(d["k"], d["k"]))}</td>'
             f'<td><b>{E(d["t"])}</b></td><td>{E(d["c"])}</td><td>{pill(d["st"])}</td>'
-            f'<td style="font-size:14.5px">{E(d["n"])}{links(d, "../../")}</td></tr>'
+            f'<td style="font-size:14.5px">{E(d["n"])}{links(d, "../../", pl["key"])}</td></tr>'
             for d in sorted(pl["docs"], key=sort_key))
         extra = (rev_strip(pl) + year_grid(pl)) if pl["mk"] else ""
         secs.append(f"""<section class="dplace{' alt' if i % 2 else ''}" id="{pl['key']}"><div class="wrap">
@@ -127,6 +131,7 @@ def build(write, page):
 <div class="note"><b>Как читать.</b> «Проиндексирован» — книга расписана по записям или по людям со ссылкой на кадр. «Разобран частично» — выписаны отдельные семьи или есть чужие расшифровки, не сверенные со сканом. «Не найден» — документ у нас отсутствует и шифр не известен; это не значит, что его нет в архиве. Сведения о людях из книг 1916–1918 годов и ЗАГС на сайте не публикуются. Перечень составлен {E(D['made'])} по описям исследования и будет пополняться.</div>
 <div class="dlegend" id="dleg">{legend}</div>
 <div class="dmini">{chips}</div>
+<p><a class="btn" href="../indexes/">Поимённые индексы документов</a> <span style="color:var(--dim);font-size:14.5px">таблицы по каждой разобранной ревизии и метрической книге со ссылками на кадры</span></p>
 </div></section>
 {"".join(secs)}"""
     script = """<script>
@@ -147,8 +152,14 @@ def teaser(key, root, alt=False):
     cnt = {}
     for d in pl["docs"]:
         cnt[d["st"]] = cnt.get(d["st"], 0) + 1
+    ixs = [ix for ix in build_indexes.registry() if ix["place"] == key]
+    ix_html = ""
+    if ixs:
+        ch = "".join(f'<a class="pill" href="{root}{build_indexes.url(ix)}">{E(ix["k"])} {ix["y"]}</a>' for ix in ixs)
+        ix_html = (f'<h3 style="font-size:17px;margin-top:22px">Поимённые индексы</h3><p class="sec-sub">Строка на человека или запись, '
+                   f'со ссылкой на кадр.</p><div class="dmini">{ch}</div>')
     pills = " ".join(f'{pill(k)} <span style="margin-right:8px">{cnt[k]}</span>' for k in STATUS if k in cnt)
     return f"""<style>{CSS}</style><section{' class="alt"' if alt else ''} id="documents"><div class="wrap"><h2>Метрические книги и ревизии</h2>
 <p class="sec-sub">Что найдено по селу, что разобрано и чего пока нет: {len(pl['docs'])} строк перечня.</p>
 <div class="dmini" style="align-items:center">{pills}</div>
-<p><a class="btn" href="{root}places/documents/#{key}">Открыть перечень документов</a></p></div></section>"""
+<p><a class="btn" href="{root}places/documents/#{key}">Открыть перечень документов</a></p>{ix_html}</div></section>"""

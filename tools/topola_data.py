@@ -7,7 +7,7 @@ import re
 
 def year_event(s):
     """'1828' / 'ок. 1810' / 'ABT 1810' → событие Topola; без года — None."""
-    y = re.findall(r"(1[0-9]\d\d)", s or "")
+    y = re.findall(r"\b(1[0-9]\d\d|20[0-9]\d)\b", s or "")
     if not y: return None
     q = "abt" if re.search(r"ок\.|около|ABT|EST|CAL|~|\?", s or "", re.I) else None
     d = {"year": int(y[0])}

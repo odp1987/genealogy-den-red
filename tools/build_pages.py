@@ -15,7 +15,7 @@ E = html.escape
 # Название сайта (В48, 06.12.2026): сайт про все сёла и их жителей, род Осышных — один из разделов.
 SITE_NAME = "Родословная сёл"
 SITE_BRAND = "Родословная <i>сёл</i>"
-HOME_H1 = "Краснополье, Салтов, Краснянка, Салтово и соседи: все жители"
+HOME_H1 = "Краснополье, Старый Салтов, Краснянка, Салтово и соседи: все жители"
 
 CONTACT_EMAIL = "odp1987@mail.ru"
 # Правовая оговорка (решение пользователя 06.12.2026): контакт для обращений — Денис Осышный.
@@ -38,7 +38,9 @@ NAV_CSS = """.nav{background:#23201b;color:#f3ead9}
 .nav nav a{color:#d8cfbd;text-decoration:none;font-size:14px;padding:8px 11px;border-radius:7px;white-space:nowrap}
 .nav nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav nav a.on{color:#23201b;background:#d9a441;font-weight:600}
-@media(max-width:820px){.nav .in{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px 8px}.nav nav{margin-left:-8px;max-width:100%}}"""
+@media(max-width:820px){.nav .in{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px 8px}.nav nav{margin-left:-8px;max-width:calc(100% + 8px);padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:#d9a441;color:#23201b;padding:8px 14px;border-radius:7px;font-weight:600}.skip:focus{left:12px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-offset:2px}"""
 
 
 CONTACT_BODY = f"""<div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Обращение</div>
@@ -79,14 +81,20 @@ if(j.ok){f.reset();show(true,"Обращение принято, номер "+j.
 </script>"""
 
 def nav(root, active):
-    links = "".join(f'<a href="{root}{href}"{" class=on" if key == active else ""}>{E(t)}</a>' for href, key, t in MENU)
-    return f'<div class="nav"><div class="in"><a class="brand" href="{root}">{SITE_BRAND}</a><nav>{links}</nav></div></div>'
+    links = "".join(f'<a href="{root}{href}"{" class=on aria-current=page" if key == active else ""}>{E(t)}</a>' for href, key, t in MENU)
+    # на телефоне меню прокручивается вбок: активный пункт сразу показываем целиком
+    return (f'<a class="skip" href="#main">К содержанию</a><div class="nav"><div class="in"><a class="brand" href="{root}">{SITE_BRAND}</a>'
+            f'<nav aria-label="Разделы сайта">{links}</nav></div></div>'
+            '<script>(function(){var a=document.querySelector(".nav nav a.on"),n=a&&a.parentNode;if(n&&n.scrollWidth>n.clientWidth)'
+            'n.scrollLeft+=a.getBoundingClientRect().left-n.getBoundingClientRect().left-n.clientWidth/2+a.offsetWidth/2})()</script>')
 
 CSS = NAV_CSS + """
 :root{--bg:#f6f1e6;--card:#fffdf8;--line:#ddd2bd;--tx:#23201b;--dim:#6f685b;--acc:#8c3b2a;--green:#2f5d50;--gold:#d9a441;--soft:#efe6d3}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:var(--acc)}a:hover{color:#5e2418}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc);vertical-align:-4px}
+@media(max-width:720px){.crumbs a{display:inline-block;padding:4px 0}}
 h1,h2,h3{font-family:Georgia,"PT Serif","Times New Roman",serif;font-weight:600;line-height:1.2;margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .hero{background:linear-gradient(180deg,#2b2721 0%,#3a3128 100%);color:#f3ead9;padding:64px 0 56px;position:relative;overflow:hidden}
@@ -162,7 +170,7 @@ table.facts td.d{white-space:nowrap;width:1%;font-family:Georgia,serif}.facts .e
 .cite q{font-style:italic;quotes:"«" "»"}.cite a{white-space:nowrap;font-weight:600}
 .phead .aka{font-size:14.5px;color:#cfc4ae;margin-top:6px}
 ul.hist{list-style:none;padding:0;margin:0 0 18px;border-left:2px solid var(--line)}
-ul.hist li{position:relative;padding:0 0 12px 22px;margin:0}
+ul.hist li{position:relative;padding:0 0 12px 22px;margin:0;overflow-wrap:anywhere}
 ul.hist li::before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .essay p{text-align:justify;hyphens:auto}.essay h3{font-size:21px;margin:26px 0 10px}sup.fn{font-size:.72em;line-height:0;margin-left:1px}sup.fn a{text-decoration:none}.essay-src{font-size:14.5px;color:var(--dim);padding-left:24px}.essay-src li{margin:4px 0;overflow-wrap:anywhere}.essay-src li:target{background:#fbf3dc}
 .hist-wrap{max-width:900px}.hist-wrap h3{font-size:21px;margin:26px 0 12px}.hist-wrap a{overflow-wrap:anywhere}
@@ -182,6 +190,11 @@ def full_name(p):
     return (p["givn"] + " " + p["last"]).strip() if p.get("givn") else p["name"]
 def num(n):
     return f"{n:,}".replace(",", " ")
+def plural(n, one, few, many):
+    """Согласование с числом: 1 фамилия, 2 фамилии, 5 фамилий."""
+    n = abs(int(n)) % 100
+    if 11 <= n <= 14: return many
+    return one if n % 10 == 1 else few if 2 <= n % 10 <= 4 else many
 def src_tags(p, limit=99):
     out = []
     for s, u in list(zip(p["srcs"], p["srcu"]))[:limit]:
@@ -203,11 +216,13 @@ def page(root, active, title, body, script=""):
 <link rel="stylesheet" href="{root}assets/site.css">
 </head><body>
 {nav(root, active)}
+<main id="main">
 {body}
+</main>
 <footer><div class="wrap fg">
 <div><b style="color:#fff;font-family:Georgia,serif;font-size:17px">{SITE_NAME}</b><br>Генеалогическое исследование Дениса Осышного.<br>Обновлено {upd}.</div>
 <div><a href="{root}sources/">Источники</a> · <a href="{root}about/">Об исследовании</a> · <a href="{root}osyshnye-v7.ged" download>GEDCOM 7.0</a><br>
-Каждый факт на сайте опирается на документ. Нашли ошибку или родственника — напишите исследователю.</div>
+Каждый факт на сайте опирается на документ. Нашли ошибку или родственника — <a href="{root}contact/">напишите исследователю</a>.</div>
 </div>
 <div class="wrap legal">{LEGAL}</div></footer>
 {script}
@@ -284,6 +299,41 @@ def history_section(key, alt=False):
     return f"""<section{' class="alt"' if alt else ''} id="history"><div class="wrap"><h2>История</h2>
 <p class="sec-sub">Краткая справка. У каждого факта указан источник; пометка «документы исследования» означает ревизии, справки ЗАГС и семейные записи проекта.</p>
 <div class="prose hist-wrap">{h}</div></div></section>"""
+IDX_DATA = Path(__file__).parent / "data" / "indexes"
+# Источник из выгрузки базы → опубликованный поимённый индекс (папка, коды файлов).
+SRC_INDEX = {"S-1782": ("krasnopolye", "rs1782"), "S-1795": ("krasnopolye", "rs1795"), "S-1811": ("krasnopolye", "rs1811"),
+             "S-1816": ("krasnopolye", "rs1816"), "S-1835": ("krasnopolye", "rs1835"), "S-1850": ("krasnopolye", "rs1850"),
+             "S-1858К": ("krasnyanka", "rs1858"), "S-1844МК": ("krasnyanka", "mk1844"), "S-1853МК": ("krasnyanka", "mk1853")}
+
+def _idx_rows(folder, code):
+    n = 0
+    for f in sorted((IDX_DATA / folder).glob(f"{code}*.tsv")):
+        if f.stem == code or (f.stem.startswith(code + "_") and len(f.stem) == len(code) + 2):
+            n += max(0, sum(1 for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip()) - 1)
+    return n
+
+def link_sources_to_indexes(sources):
+    """Состояние разбора в выгрузке базы отстаёт от сайта: если документ уже опубликован поимённым индексом,
+    пишем это в «Состояние» и даём ссылку на индекс, чтобы таблицы источников не спорили со страницей индексов."""
+    have = {s["id"] for s in sources}
+    if "S-1858" not in have and (IDX_DATA / "krasnopolye" / "rs1858.tsv").exists():
+        sources.insert(next((i for i, s in enumerate(sources) if s["id"] == "S-1858К"), len(sources)),
+                       {"id": "S-1858", "type": "РС, 10-я ревизия", "year": 1858, "place": "сл. Краснополье",
+                        "cipher": "ГАХО, ф. 31, оп. 141, д. 412; FS 102225740", "desc": "Слобода и хутора", "status": "", "n": 0})
+        SRC_INDEX["S-1858"] = ("krasnopolye", "rs1858")
+    for s in sources:
+        if "research/" in (s["status"] or ""):   # путь в закрытом репозитории на сайте ничего не даёт
+            s["status"] = re.sub(r";?\s*индекс\s*[—-]\s*research/\S*", "", s["status"]).strip()
+            if s["id"] == "S-1762": s["idx"] = "places/krasnopolye/sotnya-1762/"
+        s["status"] = re.sub(r"(\d+) имён", lambda m: f"{num(int(m.group(1)))} {plural(int(m.group(1)), 'имя', 'имени', 'имён')}", s["status"] or "")
+        if s["id"] not in SRC_INDEX: continue
+        folder, code = SRC_INDEX[s["id"]]
+        n = _idx_rows(folder, code)
+        if not n: continue
+        s["idx"] = f"places/{folder}/index/{code}/"
+        s["status"] = f"проиндексирована полностью: поимённый индекс, {num(n)} {plural(n, 'запись', 'записи', 'записей')}"
+        if s["desc"].startswith("Индексирована ранее"): s["desc"] = "Поимённый индекс опубликован на сайте"
+
 FAMILY_SURNAMES = ["Осычный", "Осичной", "Тарасенко", "Дзюбан", "Голиченко"]
 
 def build(trees, SITE, TREES_DIR):
@@ -297,6 +347,7 @@ def build(trees, SITE, TREES_DIR):
     for s_ in D["sources"]:   # служебные пометки о том, кто индексировал, на сайт не выводим
         for f_ in ("status", "desc"): s_[f_] = re.sub(r"\s*\([^)]*Claude[^)]*\)|\s*\(Денис \+ Claude\)", "", s_[f_] or "")
     tot = D["totals"]; PL = D["places"]
+    link_sources_to_indexes(D["sources"])
     chain = direct_line(people)
     kp = PL["сл. Краснополье"]
     hh_sar = sum(1 for h in D["households"] if h[8].startswith("Сарат"))
@@ -324,9 +375,9 @@ def build(trees, SITE, TREES_DIR):
     # ---------- Главная
     place_cards = f"""
 <a class="card" href="places/krasnopolye/"><div class="meta">Харьковская губерния · Ахтырский уезд</div><h3>Слобода Краснополье</h3>
-<div class="big">{num(kp['n'])}</div><p>жителей и {kp['hh']} дворов по 9-й ревизии 1850 года. Здесь род прослежен по шести ревизиям, с 1782 года.</p></a>
+<div class="big">{num(kp['n'])}</div><p>{plural(kp['n'], 'житель', 'жителя', 'жителей')} и {kp['hh']} {plural(kp['hh'], 'двор', 'двора', 'дворов')} по 9-й ревизии 1850 года. Здесь род прослежен по шести ревизиям, с 1782 года.</p></a>
 <a class="card" href="places/krasnopolye/#okruga"><div class="meta">Округа Краснополья</div><h3>Самотоевка, Чернетчина, Злодеевка, хутора</h3>
-<div class="big">{num(tot['rs1850'] - kp['n'])}</div><p>жителей в той же ревизской сказке 1850 года: соседние слободы, деревни и хутора.</p></a>
+<div class="big">{num(tot['rs1850'] - kp['n'])}</div><p>{plural(tot['rs1850'] - kp['n'], 'житель', 'жителя', 'жителей')} в той же ревизской сказке 1850 года: соседние слободы, деревни и хутора.</p></a>
 <a class="card" href="places/krasnyanka/"><div class="meta">Самарская губерния · Новоузенский уезд</div><h3>Краснянка (Слобода Красная)</h3>
 <div class="big">с 1837</div><p>Сюда семья переселилась из Краснополья. Ревизия 1858 года, метрические книги 1841–1918.</p></a>
 <a class="card" href="places/munino/"><div class="meta">Саратовская область · Фёдоровский район</div><h3>Село Мунино</h3>
@@ -335,14 +386,14 @@ def build(trees, SITE, TREES_DIR):
 <div class="hero"><div class="wrap">
 <div class="kicker">Генеалогическое исследование Дениса Осышного</div>
 <h1>{HOME_H1}</h1>
-<p class="lead">Сёла Слобожанщины и Заволжья и все их жители по ревизиям, переписям и метрическим книгам, по строке на человека, со ссылкой на скан. Среди них род Осышных: {len(chain)} поколений от Краснополья до саратовского Заволжья.</p>
+<p class="lead">Жители сёл Слобожанщины и Заволжья по ревизиям, переписям и метрическим книгам, по строке на человека, со ссылкой на скан. Среди них род Осышных: {len(chain)} поколений от Краснополья до саратовского Заволжья.</p>
 <div class="btns"><a class="btn p" href="places/#residents">Жители по сёлам</a><a class="btn s" href="tree/">Древо рода</a><a class="btn s" href="places/">Населённые пункты</a><a class="btn s" href="persons/">Найти человека</a></div>
 <div class="stats">
 <div><b>{len(chain)}</b><span>поколений прямой линии</span></div>
-<div><b>{len(people)}</b><span>человека в древе рода</span></div>
+<div><b>{len(people)}</b><span>{plural(len(people), 'человек', 'человека', 'человек')} в древе рода</span></div>
 <div><b>{num(tot['persons'])}</b><span>жителей в базе</span></div>
 <div><b>{tot['households']}</b><span>дворов ревизии 1850 г.</span></div>
-<div><b>{tot['surnames']}</b><span>фамилий</span></div>
+<div><b>{tot['surnames']}</b><span>{plural(tot['surnames'], 'фамилия', 'фамилии', 'фамилий')}</span></div>
 </div></div></div>
 
 <section><div class="wrap"><h2>Путь рода</h2>
@@ -389,7 +440,7 @@ def build(trees, SITE, TREES_DIR):
                       f'<h3>{E(b)}</h3><p>{E(", ".join(pls)) if pls else "места уточняются"}</p></a>')
     rod = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Род</div>
-<h1>Род Осышных</h1><p>Прямая мужская линия из {len(chain)} поколений и примыкающие ветви. В древе {len(people)} персон, у каждой указаны источники.</p></div></div>
+<h1>Род Осышных</h1><p>Прямая мужская линия из {len(chain)} поколений и примыкающие ветви. В древе {len(people)} {plural(len(people), 'персона', 'персоны', 'персон')}, у каждой указаны источники.</p></div></div>
 <section><div class="wrap"><h2>Прямая линия</h2><p class="sec-sub">Годы рождения до 1860 года рассчитаны по возрасту в ревизских сказках.</p>
 {line_html("../", False)}
 <div class="btns"><a class="btn l" href="../tree/">Смотреть на древе</a><a class="btn l" href="../people/">Все персоны</a></div></div></section>
@@ -457,23 +508,24 @@ const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("
     top = sorted(D["surnames"], key=lambda x: -x[4].get("сл. Краснополье", 0))[:15]
     mx = top[0][4]["сл. Краснополье"]
     bars = "".join(f'<div class="bar"><span>{E(s[0])}{"<span class=q title=\'Чтение фамилии уточняется\'> ?</span>" if s[3] else ""}</span><i style="width:{s[4]["сл. Краснополье"] / mx * 100:.0f}%"></i><span>{s[4]["сл. Краснополье"]}</span></div>' for s in top)
+    n_kp_sn = sum(1 for s in D['surnames'] if 'сл. Краснополье' in s[4])
     kp_src = [s for s in D["sources"] if "раснопол" in (s["place"] or "") or s["id"] == "S-1744"]
-    src_rows = "".join(f'<tr><td class="num">{s["year"] or ""}</td><td>{E(s["type"])}</td><td>{E(s["cipher"] or "")}</td><td>{E(s["status"])}</td></tr>' for s in kp_src)
+    src_rows = "".join(f'<tr><td class="num">{s["year"] or ""}</td><td>{E(s["type"])}</td><td>{E(s["cipher"] or "")}</td><td>{(f'<a href="../../{s["idx"]}">{E(s["status"])}</a>' if s.get("idx") else E(s["status"]))}</td></tr>' for s in kp_src)
     sar_sn = sorted({h[3] for h in D["households"] if h[8].startswith("Сарат")})
-    okr = "".join(f'<div class="card"><h3 style="font-size:19px">{E(k)}</h3><div class="big">{num(v["n"])}</div><p>{v["hh"]} дворов</p></div>' for k, v in PL.items() if k != "сл. Краснополье")
+    okr = "".join(f'<div class="card"><h3 style="font-size:19px">{E(k)}</h3><div class="big">{num(v["n"])}</div><p>{v["hh"]} {plural(v["hh"], "двор", "двора", "дворов")}</p></div>' for k, v in PL.items() if k != "сл. Краснополье")
     kras = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / Краснополье</div>
 <div class="kicker">Ахтырский уезд Харьковской губернии</div>
 <h1>Слобода Краснополье</h1><p>Родина рода. Осычные записаны здесь в ревизских сказках с 1782 по 1850 год. Сейчас это посёлок Краснополье Сумской области.</p>
-<div class="stats"><div><b>{num(kp['n'])}</b><span>жителей в ревизии 1850 г.</span></div><div><b>{kp['hh']}</b><span>дворов</span></div>
-<div><b>{sum(1 for s in D['surnames'] if 'сл. Краснополье' in s[4])}</b><span>фамилий</span></div><div><b>6</b><span>ревизий с семьёй Осычных</span></div></div></div></div>
+<div class="stats"><div><b>{num(kp['n'])}</b><span>{plural(kp['n'], 'житель', 'жителя', 'жителей')} в ревизии 1850 г.</span></div><div><b>{kp['hh']}</b><span>{plural(kp['hh'], 'двор', 'двора', 'дворов')}</span></div>
+<div><b>{n_kp_sn}</b><span>{plural(n_kp_sn, 'фамилия', 'фамилии', 'фамилий')}</span></div><div><b>6</b><span>ревизий с семьёй Осычных</span></div></div></div></div>
 <section><div class="wrap"><div class="grid g2">
 <div><h2>Самые частые фамилии</h2><p class="sec-sub">Число жителей слободы по ревизии 1850 года.</p>{bars}
 <p style="margin-top:14px"><a href="../../surnames/">Все фамилии с поиском</a></p></div>
 <div><h2>Переселения</h2><p class="sec-sub">Пометы «вышел на переселение» в ревизии 1850 года.</p>
 <div class="grid" style="grid-template-columns:1fr 1fr">
-<div class="card"><div class="meta">Саратовская губерния, 1837</div><div class="big">{hh_sar}</div><p>дворов, {n_sar} человек. Среди них семья Филиппа Осычного.</p></div>
-<div class="card"><div class="meta">Екатеринославская губерния, 1841</div><div class="big">{hh_ek}</div><p>дворов, {n_ek} человек.</p></div></div>
+<div class="card"><div class="meta">Саратовская губерния, 1837</div><div class="big">{hh_sar}</div><p>{plural(hh_sar, 'двор', 'двора', 'дворов')}, {n_sar} {plural(n_sar, 'человек', 'человека', 'человек')}. Среди них семья Филиппа Осычного.</p></div>
+<div class="card"><div class="meta">Екатеринославская губерния, 1841</div><div class="big">{hh_ek}</div><p>{plural(hh_ek, 'двор', 'двора', 'дворов')}, {n_ek} {plural(n_ek, 'человек', 'человека', 'человек')}.</p></div></div>
 <p style="font-size:15px;color:var(--dim);margin-top:16px">Фамилии дворов, ушедших в Саратовскую губернию: {E(", ".join(sar_sn))}.</p></div>
 </div></div></section>
 <section class="alt"><div class="wrap"><h2>Источники по Краснополью</h2><p class="sec-sub">Что найдено и насколько разобрано.</p>
@@ -513,15 +565,15 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
     krl = "".join(f'<tr><td><b>{E(full_name(p))}</b></td><td>{E(years(p))}</td><td>{E(p["branch"])}</td><td>{src_tags(p, 3)}</td></tr>'
                   for p in sorted(kr_people, key=lambda p: yr(p["birt"]) or "9999"))
     krn_src = [s for s in D["sources"] if "Красн" in (s["place"] or "") and "раснопол" not in (s["place"] or "")]
-    krn_rows = "".join(f'<tr><td class="num">{s["year"] or ""}</td><td>{E(s["type"])}</td><td>{E(s["cipher"] or "")}</td><td>{E(s["desc"])}</td></tr>' for s in krn_src)
+    krn_rows = "".join(f'<tr><td class="num">{s["year"] or ""}</td><td>{E(s["type"])}</td><td>{E(s["cipher"] or "")}</td><td>{(f'<a href="../../{s["idx"]}">{E(s["status"])}</a>' if s.get("idx") else E(s["desc"]))}</td></tr>' for s in krn_src)
     krn = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../../">Главная</a> / <a href="../">Населённые пункты</a> / Краснянка</div>
 <div class="kicker">Новоузенский уезд Самарской губернии</div>
 <h1>Краснянка (Слобода Красная)</h1><p>Село в Заволжье, куда в 1837 году переселились семьи из Краснополья. В ревизии 1858 года записана как деревня Краснянская. Здесь Осычные стали Осишными, а потом Осышными.</p></div></div>
 <section><div class="wrap"><div class="grid g2">
 <div class="prose"><h2 style="margin-top:0">Семья в ревизии 1858 года</h2>
-<p>10-я ревизия, семья № 81 (по прошлой ревизии № 73). Глава двора Федот Филиппович, тот самый Феодосий, сын Филиппа Иванова Осычного из Краснополья. С ним братья Кондрат, Аврам (отдан в рекруты в 1853 году) и Аким.</p>
-<p>У Кондрата записаны сыновья Филипп, Павел, Иван и годовалый Константин. От Константина идёт линия к нынешним Осышным.</p>
+<p>10-я ревизия, семья № 73 (по прошлой, 9-й ревизии № 81). Глава двора Федот Филиппович, тот самый Феодосий, сын Филиппа Иванова Осычного из Краснополья. С ним братья Кондрат, Аврам (отдан в рекруты в 1853 году) и Аким.</p>
+<p>У Кондрата записаны сыновья Филипп, Павел, Иван и девятимесячный Константин. От Константина идёт линия к нынешним Осышным.</p>
 <p>Тождество семьи доказано совпадением имён, возрастов и состава двора с ревизиями Краснополья 1835 и 1850 годов.</p></div>
 <div><h2>Что дальше</h2><p class="sec-sub">План работ по селу.</p>
 <div class="card" style="margin-bottom:12px"><h3 style="font-size:18px">Внести ревизию 1858 года в базу</h3><p>Сказка проиндексирована, осталось связать жителей с дворами Краснополья.</p></div>
@@ -534,7 +586,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 {history_section("krasnyanka")}
 {build_documents.teaser("krasnyanka", "../../")}
 {build_residents.block("krasnyanka", "../../", RES)}
-<section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} человек.</p>
+<section class="alt"><div class="wrap"><h2>Жители Краснянки в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(kr_people)} {plural(len(kr_people), 'человек', 'человека', 'человек')}.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Ветвь</th><th>Источники</th></tr></thead><tbody>{krl}</tbody></table></div></div></section>"""
     write("places/krasnyanka/index.html", page("../../", "places", f"Краснянка (Слобода Красная) — {SITE_NAME}", krn))
 
@@ -585,7 +637,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
     # ---------- Фамилии
     sn = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Фамилии</div>
-<h1>Фамилии</h1><p>{tot['surnames']} фамилий Краснополья и округи по ревизии 1850 года. Фамилия открывает всех её носителей, число дворов открывает список дворов.</p></div></div>
+<h1>Фамилии</h1><p>{tot['surnames']} {plural(tot['surnames'], 'фамилия', 'фамилии', 'фамилий')} Краснополья и округи по ревизии 1850 года. Фамилия открывает всех её носителей, число дворов открывает список дворов.</p></div></div>
 <section><div class="wrap">
 <div class="note">Фамилии рода и породнившихся семей выделены. Знак <span class="q">?</span> значит, что чтение фамилии ещё проверяется по соседним ревизиям.</div>
 <div class="tools"><input id="q" placeholder="Поиск фамилии"><select id="pl"><option value="">Все населённые пункты</option></select><span class="cnt" id="cnt"></span></div>
@@ -609,6 +661,7 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
     # ---------- Источники
     def st_pill(s):
         t = s["status"]; cls = "g" if "полностью" in t else ""
+        if s.get("idx"): return f'<a class="pill {cls}" href="../{s["idx"]}">{E(t)}</a>'
         return f'<span class="pill {cls}">{E(t)}</span>' if t and t != "—" else ""
     arch = [s for s in D["sources"] if not s["id"].startswith("S-FS")]
     fs = [s for s in D["sources"] if s["id"].startswith("S-FS")]
@@ -623,8 +676,8 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
     srcp = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Источники</div>
 <h1>Источники</h1><p>Документы, на которых стоит исследование: ревизские сказки, метрические книги, присяги, семейные записи. У каждого указаны архив и шифр.</p></div></div>
-<section><div class="wrap"><h2>Архивные документы</h2><p class="sec-sub">Номер после «FS» означает плёнку FamilySearch. Число записей показывает, сколько упоминаний внесено в базу.</p>
-<div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th class="hide-s">Описание</th><th class="num">Записей</th><th>Состояние</th></tr></thead><tbody>{arows}</tbody></table></div>
+<section><div class="wrap"><h2>Архивные документы</h2><p class="sec-sub">Номер после «FS» означает плёнку FamilySearch. Колонка «В базе» показывает, сколько упоминаний уже связано с людьми в базе жителей; «Состояние» — разобран ли документ и есть ли его поимённый индекс на сайте.</p>
+<div class="tw"><table class="t"><thead><tr><th class="num">Год</th><th>Документ</th><th>Архив, шифр</th><th class="hide-s">Описание</th><th class="num" title="Сколько упоминаний внесено в базу жителей">В базе</th><th>Состояние</th></tr></thead><tbody>{arows}</tbody></table></div>
 <p style="margin-top:16px"><a class="btn l" href="../places/documents/">Метрические книги и ревизии по сёлам</a> <a class="btn l" href="{SCAN_FOLDER}" target="_blank" rel="noopener">Сканы ревизских сказок на Яндекс.Диске ↗</a></p></div></section>
 <section class="alt"><div class="wrap"><h2>Индексы FamilySearch</h2><p class="sec-sub">Записи с фамилией Осычный и её вариантами из готовых индексов. Это подсказки: каждая запись сверяется с изображением.</p>
 <div class="tw"><table class="t"><thead><tr><th>Коллекция</th><th>Места</th><th>Архив</th><th class="num">Записей</th></tr></thead><tbody>{frows}</tbody></table></div></div></section>
@@ -650,10 +703,10 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <h2>Что здесь есть</h2>
 <ul>
 <li><a href="../rod/">Род</a>: прямая линия, ветви и нерешённые вопросы.</li>
-<li><a href="../tree/">Древо</a> и <a href="../people/">справочник</a>: {len(people)} персон с источниками.</li>
-<li><a href="../places/">Населённые пункты</a>: {tot['households']} дворов ревизии 1850 года со ссылками на сканы.</li>
+<li><a href="../tree/">Древо</a> и <a href="../people/">справочник</a>: {len(people)} {plural(len(people), 'персона', 'персоны', 'персон')} с источниками.</li>
+<li><a href="../places/">Населённые пункты</a>: {tot['households']} {plural(tot['households'], 'двор', 'двора', 'дворов')} ревизии 1850 года со ссылками на сканы.</li>
 <li><a href="../persons/">Жители</a>: страница каждого человека из базы с фактами и документами.</li>
-<li><a href="../surnames/">Фамилии</a>: {tot['surnames']} фамилий Краснополья и округи.</li>
+<li><a href="../surnames/">Фамилии</a>: {tot['surnames']} {plural(tot['surnames'], 'фамилия', 'фамилии', 'фамилий')} Краснополья и округи.</li>
 <li><a href="../sources/">Источники</a>: архивы, шифры и состояние разбора.</li>
 </ul>
 <h2>Метод</h2>
@@ -662,10 +715,10 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>Кроме прямых предков в базу вносятся все жители села. Соседи, сваты и крёстные помогают различать однофамильцев и находить семью после переселения.</p>
 <h2>Материалы</h2>
 <p><a class="btn l" href="../osyshnye-v7.ged" download>Скачать древо, GEDCOM 7.0</a></p>
-<p>Рабочая база жителей ({num(tot['persons'])} персон) ведётся в webtrees, вход для участников исследования. На сайте те же люди открыты в разделе <a href="../persons/">«Жители»</a>.</p>
+<p>Рабочая база жителей ведётся в программе webtrees: <a href="../base/">genealogy.den-red.ru/base</a>, она открыта для просмотра. На этом сайте те же люди ({num(tot['persons'])} {plural(tot['persons'], 'человек', 'человека', 'человек')}) собраны в разделе <a href="../persons/">«Жители»</a>.</p>
 <h2>Как помочь</h2>
 <p>Сведения о ныне живущих родственниках публикуются только с согласия семьи; часть людей скрыта полностью.</p>
-<p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, напишите исследователю. Особенно нужны метрические записи Краснянки 1880–1890-х годов и скан присяги 1762 года.</p>
+<p>Если вы узнали свою фамилию или село, у вас есть документы, фотографии или вы заметили ошибку, <a href="../contact/">напишите исследователю</a>. Особенно нужны метрические записи Краснянки 1880–1890-х годов.</p>
 <h2 id="legal">Правовая оговорка</h2>
 <p>{LEGAL}</p>
 <p><a class="btn l" href="../contact/">Написать обращение</a></p>

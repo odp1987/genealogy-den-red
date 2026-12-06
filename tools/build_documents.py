@@ -34,10 +34,10 @@ CSS = """
 .dlegend input{accent-color:var(--acc)}
 .ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:3px;margin:10px 0 6px}
 .ygrid span{font-size:11.5px;text-align:center;padding:5px 0;border-radius:5px;font-variant-numeric:tabular-nums}
-.rstrip{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 6px}
-.rstrip div{border-radius:9px;padding:8px 6px;text-align:center;font-size:12px;line-height:1.25}
+.rstrip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.rstrip div{border-radius:9px;padding:8px 6px;text-align:center;font-size:12px;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
 .rstrip b{display:block;font-size:15px}
-@media(max-width:720px){.rstrip{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:720px){.rstrip{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:460px){.rstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dplace{scroll-margin-top:16px}
 .dplace h2 a{color:inherit;text-decoration:none}
 .dlinks a{font-size:13.5px;margin-right:10px;white-space:nowrap}

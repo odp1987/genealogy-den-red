@@ -129,7 +129,7 @@ def build(SITE, page, num):
 
     idx = [[p["id"], p["name"], p["ys"], p["place"]] for p in sorted(P.values(), key=lambda p: (p["sur"].lower(), p["given"].lower(), p["by"]))]
     (out / "index.js").write_text("window.PERSONS=" + json.dumps(idx, ensure_ascii=False, separators=(",", ":")) + ";", encoding="utf-8")
-    places = sorted({p["place"] for p in P.values() if p["place"]}, key=lambda x: -sum(1 for q in P.values() if q["place"] == x))[:12]
+    places = sorted({p["place"] for p in P.values() if p["place"]}, key=lambda x: (-sum(1 for q in P.values() if q["place"] == x), x))[:12]
     body = f"""
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Жители</div>
 <h1>Жители</h1><p>{num(len(P))} человек из ревизских сказок и церковных записей. У каждого своя страница: факты по датам, цитата из документа и ссылка на скан.</p></div></div>

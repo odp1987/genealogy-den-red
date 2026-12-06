@@ -369,7 +369,7 @@ function srcTag(s,u){return u?`<a class="tag" href="${esc(u)}" target="_blank" r
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function show(i){
  const p=D.people[i];
- const link=(ids,label)=>ids.length?`<div class="rellist"><b>${label}:</b> `+ids.map(j=>`<a onclick="show(${j})">${esc(D.people[j].name)}</a>`).join("")+"</div>":"";
+ const link=(ids,label)=>ids.length?`<div class="rellist"><b>${label}:</b> `+ids.map(j=>`<a onclick="show(${j-1})">${esc(D.people[j-1].name)}</a>`).join("")+"</div>":"";
  $("#mbox").innerHTML=`<span class="x" onclick="modalClose()">✕</span>
  <div class="x" onclick="modalClose()" title="Закрыть">✕</div>
  <h2>${esc(p.name)}</h2>
@@ -380,7 +380,7 @@ function show(i){
  <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
  $("#modal").style.display="flex";}
-function children(i){return D.people.filter(p=>p.parents.includes(i+1)).map(p=>p.id-1);}
+function children(i){return D.people.filter(p=>p.parents.includes(i+1)).map(p=>p.id);} /* ID (с 1), как parents/spouses */
 function modalClose(){$("#modal").style.display="none";}
 window.modalClose=modalClose;
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")modalClose();});
@@ -411,7 +411,7 @@ function buildTree(){
   sp.forEach(s=>shown.add(s));
   const kidKeys=Object.keys(kidsOf).filter(k=>k.split(",").map(Number).some(x=>x===id||sp.includes(x)));
   const kids=[...new Set(kidKeys.flatMap(k=>kidsOf[k]))].filter(x=>!shown.has(x));
-  let h=`<li><span class="tnode${p.parents.length?"":" root"}" onclick="show(${id})"><span class="nm">${esc(p.name)}</span><span class="yr">${yrs(p)}</span>`+
+  let h=`<li><span class="tnode${p.parents.length?"":" root"}" onclick="show(${id-1})"><span class="nm">${esc(p.name)}</span><span class="yr">${yrs(p)}</span>`+
    sp.map(s=>{const q=D.people[s-1];return `<span class="sp"> ♥ ${esc(q.name)}${q.birt?" "+yrs(q):""}</span>`;}).join("")+`</span>`;
   if(kids.length){h+=` <button class="tg" onclick="tg(this)">−</button><ul>`+kids.map(node).join("")+`</ul>`;}
   return h+`</li>`;
@@ -589,7 +589,7 @@ function sideClose(){$("#side").classList.remove("open");$("#sideMask").classLis
 window.sideClose=sideClose;
 function sideShow(i){
  const p=D.people[i];
- const link=(ids,label)=>ids.length?`<div class="rellist"><b>${label}:</b> `+ids.map(j=>`<a onclick="sideShow(${j})">${esc(D.people[j].name)}</a>`).join("")+"</div>":"";
+ const link=(ids,label)=>ids.length?`<div class="rellist"><b>${label}:</b> `+ids.map(j=>`<a onclick="sideShow(${j-1})">${esc(D.people[j-1].name)}</a>`).join("")+"</div>":"";
  $("#side").innerHTML=`<span class="x" onclick="sideClose()">✕</span>
  <h2>${esc(p.name)}</h2>
  <div class="yr">${p.birt?("род. "+esc(p.birt)):""}${p.deat?(" · умер "+esc(p.deat)):""}</div>
@@ -688,7 +688,7 @@ function panRender(){
   const plus=isSp?'<span class="plus">+</span>':"";
   h+=`<div class="pancard${p.id===PAN.focus?" focus":""}${isSp?" sp":""}" data-pid="${p.id}" style="left:${q.x}px;top:${q.y}px;width:${L.CARDW}px">
    <div class="hd">${plus}${ph.length?`<img src="${esc(ph[0])}" alt="">`:""}
-   <div><div class="nm"><span onclick="sideShow(${p.id});event.stopPropagation()">${esc(p.name)}</span></div>
+   <div><div class="nm"><span onclick="sideShow(${p.id-1});event.stopPropagation()">${esc(p.name)}</span></div>
    <div class="yr">${yrs(p)||"&nbsp;"}</div></div></div></div>`;}
  $("#panCards").innerHTML=h;
  document.querySelectorAll("#panCards .pancard").forEach(el=>{

@@ -316,7 +316,7 @@ def build(write, page, root_D):
 <div class="note" style="margin-top:18px">Исследование охватывает всех жителей каждого населённого пункта, который встречается в разобранных документах, есть ли там родственники рода или нет. Однофамильцы не обязательно родственники: тождество устанавливается только по документам. Новые документы добавляются по мере разбора.</div>
 </div></section>
 {build_documents.teaser(key, "../../") if any(x["key"] == key for x in build_documents.load()["places"]) else ""}"""
-        write(f"places/{key}/index.html", page("../../", "places", f"{p['name']} — Род Осышных", body))
+        write(f"places/{key}/index.html", page("../../", "places", f"{p['name']} — Родословная сёл", body))
     return summary
 
 

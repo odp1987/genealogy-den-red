@@ -195,7 +195,8 @@ def registry():
         film = d.get("film") or None
         out.append(dict(place=d["place"], slug=d["slug"], k=d["k"], y=d["y"], t=d["t"], c=d["c"], mode="gen", film=film,
                         place_col=d.get("place_col"), parts=[(p["code"], p["name"]) for p in d["parts"]],
-                        links=[("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")] if film else []))
+                        links=([("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")] if film else [])
+                        + [tuple(x) for x in d.get("links", [])], note=d.get("note"), ev=d.get("ev")))
     return out
 
 
@@ -269,7 +270,9 @@ def build(write, page):
                          + ("«FS» — тот же кадр на плёнке FamilySearch (нужна бесплатная учётная запись)" if ix["film"] else "")
                          + ("" if (has_ya or ix["film"]) else "открытой электронной копии этого дела мы пока не нашли, поэтому указан файл копии у исследователя, по нему кадр можно запросить")
                          + ".")
-        else:
+        if ix.get("note"):                       # manifest: своё описание электронной версии
+            scan_note = "<b>Электронная версия.</b> " + E(ix["note"])
+        elif ix["mode"] not in ("kp", "gen"):
             scan_note = ("<b>Электронная версия.</b> Индекс составлен по архивным копиям ГАСО, которые хранятся у исследователя. "
                          "В колонке «Скан» указан файл копии, по нему кадр можно запросить у исследователя"
                          + (". Это дело открыто и на сайте архива — ссылка выше." if ix["links"] else "; открытую копию этого дела в интернете мы пока не нашли."))
@@ -317,6 +320,8 @@ def build(write, page):
 
 
 def gen_ev(ix):
+    if ix.get("ev"):
+        return ix["ev"]
     parts = [DIR / ix["place"] / f"{c}.tsv" for c, _ in ix["parts"]]
     ya = any(YA in f.read_text(encoding="utf-8") for f in parts)
     return " и ".join(x for x in (("скан на Яндекс.Диске" if ya else ""), ("кадр FamilySearch" if ix["film"] else "")) if x) or "копия у исследователя"

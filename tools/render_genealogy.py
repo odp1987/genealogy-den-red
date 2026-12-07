@@ -337,6 +337,7 @@ a.tag{text-decoration:none;color:var(--acc)}a.tag:hover{text-decoration:underlin
 #sideMask.open{display:block}
 </style></head><body>
 __NAV__
+<main id="main">
 <header class="ph"><h1>Справочник рода</h1>
 <div class="sub">Все персоны древа: карточки с источниками, фильтры по ветвям и населённым пунктам. РС 1782–1858 — документальная основа, Родословная 2006 — даты предварительные.</div></header>
 <div id="bar">
@@ -352,6 +353,7 @@ __NAV__
 <div id="tree" style="display:none"></div>
 <div id="grid"></div>
 <div id="modal" onclick="if(event.target===this)modalClose()"><div id="mbox"></div></div>
+</main>
 <script>
 const TREES = __DATA__;
 const $=s=>document.querySelector(s);

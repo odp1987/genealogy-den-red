@@ -143,9 +143,12 @@ def build(SITE, page, num, P, fam, obje, sour):
         hh, scan = "", ""
         for e in P[head]["n"].all("CENS"):
             for s in e.all("SOUR"):
-                m = re.search(r"сем\.\s*([\w/-]+)", s.v("PAGE"))
+                m = re.search(r"сем\.\s*(?:(СОНЧ|ОНЧ|ЧРО|ХПр|СМ|ЗЛ|ЧР|ХВ|ХП)\s+)?([\w/-]+)", s.v("PAGE"))
                 if m and not hh:
-                    hh = f'{bp.year(e.v("DATE"))}: семья № {m.group(1)}'
+                    # СМ, ЗЛ, ЧР, ХВ, ХП, ХПр — разделы сказки по селу/хутору (село видно в соседней колонке);
+                    # ОНЧ — отставные нижние чины, у них своя нумерация.
+                    pre = "отставные нижние чины, " if m.group(1) in ("ОНЧ", "СОНЧ", "ЧРО") else ""
+                    hh = f'{bp.year(e.v("DATE"))}: {pre}семья № {m.group(2)}'
                     o = s.first("OBJE"); scan = obje.get(bp.ptr(o.val), "") if o else ""
         gens = 0
         def depth(pid, d=1, st=()):

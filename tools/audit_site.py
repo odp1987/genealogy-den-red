@@ -165,6 +165,25 @@ for name, (real, rx) in count_claims.items():
             if 1000 <= v and abs(v - real) > 0 and abs(v - real) / real < 0.5:
                 add('warn', 'counts', page, f'на странице «{m.group(0).strip()}», а {name}: {real}')
 
+# --- перечень документов против опубликованных индексов -------------------
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import build_indexes
+    DOCS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'documents.json'), encoding='utf-8'))
+    bykey = {pl['key']: pl for pl in DOCS['places']}
+    for ix in build_indexes.registry():
+        pl = bykey.get(ix['place'])
+        if not pl:
+            add('warn', 'documents', 'places/documents/index.html', f'индекс {ix["place"]} {ix["k"]} {ix["y"]} опубликован, а села нет в перечне документов')
+            continue
+        ds = [d for d in pl['docs'] if d['k'] == ix['k'] and d['y1'] == ix['y']]
+        if not ds:
+            add('warn', 'documents', 'places/documents/index.html', f'{pl["name"]}: индекс {ix["k"]} {ix["y"]} опубликован, а в перечне такого документа нет')
+        elif not any(d['st'] in ('full', 'part') and not d.get('noix') for d in ds):
+            add('warn', 'documents', 'places/documents/index.html', f'{pl["name"]}: индекс {ix["k"]} {ix["y"]} опубликован, а в перечне состояние «{ds[0]["st"]}» и нет ссылки на индекс')
+except Exception as e:
+    add('info', 'documents', 'places/documents/index.html', f'сверка перечня с индексами не выполнена: {e}')
+
 # --- итог ------------------------------------------------------------------
 lv = Counter(i[0] for i in issues)
 cats = Counter((i[0], i[1]) for i in issues)

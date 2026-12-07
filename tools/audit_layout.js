@@ -9,7 +9,7 @@ const PAGES = ['index.html', 'rod/index.html', 'tree/index.html', 'people/index.
   'places/krasnopolye/index.html', 'places/krasnyanka/index.html', 'places/saltovo/index.html', 'places/stary-saltov/index.html',
   'places/documents/index.html', 'places/indexes/index.html', 'places/krasnopolye/index/rs1850/index.html',
   'places/krasnopolye/people/index.html', 'places/krasnopolye/sotnya-1762/index.html', 'persons/index.html', 'persons/P00001.html',
-  'families/index.html', 'surnames/index.html', 'sources/index.html', 'about/index.html', 'contact/index.html', 'places/ternovoe/index.html'];
+  'families/index.html', 'surnames/index.html', 'sources/index.html', 'about/index.html', 'contact/index.html', 'places/ternovoe/index.html', 'places/iordanovka/index.html', 'places/iordanovka/people/index.html', 'places/saltovo/index/mk1914/index.html', 'places/giaginskaya/index.html'];
 (async () => {
   const b = await chromium.launch();
   const out = [];

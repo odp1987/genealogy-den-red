@@ -257,7 +257,9 @@ def build(write, page):
             write(f"{url(ix)}{code}.tsv", tsv)
             dl.append(f'<a href="{code}.tsv" download>{E(name or "Таблица")} (TSV)</a>')
         ix["n"] = total
-        what = "человек" if ix["k"] in ("РС", "ИВ") else "записей"
+        _n = total % 100
+        _f = 2 if 11 <= _n <= 14 else 0 if _n % 10 == 1 else 1 if 2 <= _n % 10 <= 4 else 2
+        what = ("человек", "человека", "человек")[_f] if ix["k"] in ("РС", "ИВ") else ("запись", "записи", "записей")[_f]
         if ix["mode"] == "kp":
             scan_note = ("<b>Электронная версия.</b> В первой колонке «Скан» у каждой строки две ссылки: «скан» — кадр в открытой папке "
                          "Яндекс.Диска исследователя, «FS» — тот же кадр на плёнке FamilySearch (нужна бесплатная учётная запись; "

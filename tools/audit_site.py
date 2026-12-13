@@ -176,7 +176,7 @@ try:
         if not pl:
             add('warn', 'documents', 'places/documents/index.html', f'индекс {ix["place"]} {ix["k"]} {ix["y"]} опубликован, а села нет в перечне документов')
             continue
-        ds = [d for d in pl['docs'] if d['k'] == ix['k'] and d['y1'] == ix['y']]
+        ds = [d for d in pl['docs'] if d['k'] == ix['k'] and d['y1'] == int(str(ix['y'])[:4])]
         if not ds:
             add('warn', 'documents', 'places/documents/index.html', f'{pl["name"]}: индекс {ix["k"]} {ix["y"]} опубликован, а в перечне такого документа нет')
         elif not any(d['st'] in ('full', 'part') and not d.get('noix') for d in ds):

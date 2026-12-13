@@ -33,7 +33,8 @@ SCAN_DIRS = {
     "103552821": "103552821 - 6 РС Краснополье", "103762444": "103762444 - 7 РС Краснополье",
     "005681981": "005681981 - 8 РС Краснополье 1835", "103500928": "103500928 - 9 РС Краснополье",
 }
-SCAN_ALT = {"110303759": "https://disk.yandex.ru/d/eqdD-JMGducwhQ/"}   # плёнки в других общих папках
+SCAN_ALT = {"110303759": "https://disk.yandex.ru/d/eqdD-JMGducwhQ/",
+            "007804449": SCAN_BASE.replace("Краснополье_РС/", "") + urllib.parse.quote("Краснополье МК/1776-1780, 1782-1789, 1791-1799 Краснополье/")}   # плёнки в других общих папках
 URL_RE = re.compile(r"\s*(https?://\S+)")
 def src_text(src):
     """Подпись источника без адреса (адрес уходит в ссылку)."""
@@ -45,7 +46,7 @@ def src_url(src):
     u = URL_RE.search(src or "")
     if u: return u.group(1)
     m = re.search(r"FS (\d{9})\b.*?кадр (\d{5})", src or "")
-    if m and m.group(1) in SCAN_ALT: return SCAN_ALT[m.group(1)] + m.group(1) + "_" + m.group(2) + ".jpg"
+    if m and m.group(1) in SCAN_ALT: return urllib.parse.quote(SCAN_ALT[m.group(1)], safe=":/%") + m.group(1) + "_" + m.group(2) + ".jpg"
     if not m or m.group(1) not in SCAN_DIRS: return ""
     path = SCAN_BASE + SCAN_DIRS[m.group(1)] + "/" + m.group(1) + "_" + m.group(2) + ".jpg"
     return urllib.parse.quote(path, safe=":/")

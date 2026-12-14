@@ -1,0 +1,446 @@
+{
+ "_": "Хроника: годы рода рядом с событиями эпохи. scope: world — мир, russia — Россия, sloboda — Слободская Украина и слободское казачество, sumy — Сумы и Сумский полк, krasnopolye — Краснополье, rod — семья (документы исследования). У каждой строки источник src: [подпись, адрес]; адрес с «/» — страница сайта. Правило: только факты из найденных источников.",
+ "events": [
+  {
+   "y": "1637–1638",
+   "scope": "sloboda",
+   "t": "После восстания Острянина из Речи Посполитой на земли будущей Слобожанщины приходит много беженцев-украинцев.",
+   "src": [
+    "Wikipedia: Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "ок. 1640",
+   "scope": "krasnopolye",
+   "t": "Основано Краснополье — как крепость на южной границе Русского государства.",
+   "src": [
+    "Encyclopedia of Ukraine: Krasnopillia",
+    "https://www.encyclopediaofukraine.com/pages%5CK%5CR%5CKrasnopilia.htm"
+   ]
+  },
+  {
+   "y": "1651",
+   "scope": "krasnopolye",
+   "t": "В Краснополье в большом числе селятся крестьяне и казаки с Правобережной Украины.",
+   "src": [
+    "Wikipedia: Krasnopillia, Sumy Oblast",
+    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+   ]
+  },
+  {
+   "y": "1652 или 1655",
+   "scope": "sumy",
+   "t": "Казаки основывают город Сумы; точный год в литературе спорен.",
+   "src": [
+    "Wikipedia: Sumy",
+    "https://en.wikipedia.org/wiki/Sumy"
+   ]
+  },
+  {
+   "y": "1654",
+   "scope": "russia",
+   "t": "Переяславская рада: гетман Богдан Хмельницкий и казацкая старшина принимают подданство русского царя.",
+   "src": [
+    "Wikipedia: Pereiaslav Agreement",
+    "https://en.wikipedia.org/wiki/Pereiaslav_Agreement"
+   ]
+  },
+  {
+   "y": "1658",
+   "scope": "sumy",
+   "t": "Образован Сумский слободской казачий полк; Сумы — его полковой город.",
+   "src": [
+    "Encyclopedia of Ukraine: Sumy regiment",
+    "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
+   ]
+  },
+  {
+   "y": "конец 1650-х",
+   "scope": "krasnopolye",
+   "t": "Краснополье — сотенный город Сумского полка.",
+   "src": [
+    "Wikipedia: Krasnopillia, Sumy Oblast",
+    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+   ]
+  },
+  {
+   "y": "1659, 1663, 1668",
+   "scope": "krasnopolye",
+   "t": "Татары разоряют Краснополье; в 1659 году многих жителей уводят в плен.",
+   "src": [
+    "Wikipedia: Krasnopillia, Sumy Oblast",
+    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+   ]
+  },
+  {
+   "y": "1667",
+   "scope": "world",
+   "t": "Андрусовское перемирие делит Украину по Днепру между Россией и Речью Посполитой; на Слобожанщину идут переселенцы с обоих берегов.",
+   "src": [
+    "Wikipedia: Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1673",
+   "scope": "krasnopolye",
+   "t": "В Краснополье 1136 жителей; у крепости две проезжие и двенадцать глухих башен.",
+   "src": [
+    "Wikipedia: Krasnopillia, Sumy Oblast",
+    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+   ]
+  },
+  {
+   "y": "1677–1696",
+   "scope": "sumy",
+   "t": "Сумский полк участвует в Чигиринских (1677–1678), Крымских (1687, 1689) и Азовских (1695–1696) походах.",
+   "src": [
+    "Encyclopedia of Ukraine: Sumy regiment",
+    "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
+   ]
+  },
+  {
+   "y": "1682",
+   "scope": "russia",
+   "t": "На престол вступает Пётр I (сначала вместе с братом Иваном V).",
+   "src": [
+    "Wikipedia: Peter the Great",
+    "https://en.wikipedia.org/wiki/Peter_the_Great"
+   ]
+  },
+  {
+   "y": "ок. 1682",
+   "scope": "rod",
+   "t": "Рождается Трофим Федорович Осычный — самый ранний известный Осычный Краснополья (50 лет по переписи 1732 года).",
+   "src": [
+    "Перепись 1732, л. 1019 об.",
+    "/places/krasnopolye/index/perepis1732/"
+   ]
+  },
+  {
+   "y": "1691",
+   "scope": "krasnopolye",
+   "t": "Краснопольская сотня записана в переписной книге Сумского полка.",
+   "src": [
+    "Переписна книга Сумського полку 1691 р. (изд. 2019)",
+    "https://resource.history.org.ua/item/0014849"
+   ]
+  },
+  {
+   "y": "1700",
+   "scope": "sloboda",
+   "t": "Пётр I лишает слободские полки права выбирать полковников и сокращает число выборных казаков; в Сумском полку их 1200.",
+   "src": [
+    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1700–1721",
+   "scope": "world",
+   "t": "Северная война России со Швецией.",
+   "src": [
+    "Wikipedia: Great Northern War",
+    "https://en.wikipedia.org/wiki/Great_Northern_War"
+   ]
+  },
+  {
+   "y": "1708–1709",
+   "scope": "sumy",
+   "t": "С декабря 1708 по январь 1709 года в Сумах — ставка Петра I.",
+   "src": [
+    "Wikipedia: Sumy",
+    "https://en.wikipedia.org/wiki/Sumy"
+   ]
+  },
+  {
+   "y": "1709",
+   "scope": "world",
+   "t": "Полтавская битва: армия Петра I разбивает шведскую армию Карла XII.",
+   "src": [
+    "Wikipedia: Battle of Poltava",
+    "https://en.wikipedia.org/wiki/Battle_of_Poltava"
+   ]
+  },
+  {
+   "y": "1732",
+   "scope": "sloboda",
+   "t": "При Анне Иоанновне автономия Слободской Украины упразднена.",
+   "src": [
+    "Wikipedia: Abolition of the Cossack system; Encyclopedia of Ukraine: Sumy regiment",
+    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1732",
+   "scope": "sumy",
+   "t": "В Сумском полку около 86 тысяч жителей, 3700 выборных казаков, 13 900 казацких подпомощников и 20 сотен.",
+   "src": [
+    "Encyclopedia of Ukraine: Sumy regiment",
+    "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
+   ]
+  },
+  {
+   "y": "1732",
+   "scope": "rod",
+   "t": "В Краснополье среди казацких подпомощников записан двор «Трафима Федорова», 50 лет, с сыновьями Лазарем, Данилой, Никифором и Павлом (фамилия не указана).",
+   "src": [
+    "ЦДИАК 380-2-7, л. 1019 об.",
+    "/places/krasnopolye/index/perepis1732/"
+   ]
+  },
+  {
+   "y": "1743",
+   "scope": "sloboda",
+   "t": "Елизавета Петровна восстанавливает казацкое самоуправление слободских полков; до этого года полковой центр Слобожанщины — Сумы.",
+   "src": [
+    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1744",
+   "scope": "rod",
+   "t": "2-я ревизия: «Трофим Федоров сын Осычъный», 80 лет, с сыновьями Павлом 30 и Никифором 20 — первое упоминание фамилии.",
+   "src": [
+    "РС 1744, РГАДА 350-2-3459а",
+    "/places/krasnopolye/index/rs1744/?q=Осыч"
+   ]
+  },
+  {
+   "y": "1762",
+   "scope": "russia",
+   "t": "На престол вступает Екатерина II.",
+   "src": [
+    "Wikipedia: Catherine the Great",
+    "https://en.wikipedia.org/wiki/Catherine_the_Great"
+   ]
+  },
+  {
+   "y": "1762",
+   "scope": "rod",
+   "t": "В именном списке Краснопольской сотни — казак Никифор Осичной и казаки свойственники Павел, Гаврило и Лазарь Осичные.",
+   "src": [
+    "Список сотни 1762",
+    "/places/krasnopolye/sotnya-1762/"
+   ]
+  },
+  {
+   "y": "1763–1765",
+   "scope": "sloboda",
+   "t": "Комиссия Щербинина готовит реформу; вместо казачьих полков формируются гусарские (Харьковский, Сумский, Ахтырский, Изюмский, Острогожский).",
+   "src": [
+    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "28 июля 1765",
+   "scope": "sloboda",
+   "t": "Манифест Екатерины II упраздняет слободские казачьи полки; образована Слободско-Украинская губерния с центром в Харькове.",
+   "src": [
+    "Wikipedia: Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1765",
+   "scope": "krasnopolye",
+   "t": "Краснополье из сотенного города становится войсковой слободой.",
+   "src": [
+    "Encyclopedia of Ukraine: Krasnopillia",
+    "https://www.encyclopediaofukraine.com/pages%5CK%5CR%5CKrasnopilia.htm"
+   ]
+  },
+  {
+   "y": "1776",
+   "scope": "world",
+   "t": "Декларация независимости США.",
+   "src": [
+    "Wikipedia: United States Declaration of Independence",
+    "https://en.wikipedia.org/wiki/United_States_Declaration_of_Independence"
+   ]
+  },
+  {
+   "y": "1776",
+   "scope": "rod",
+   "t": "Начало сохранившихся метрических книг Успенской церкви Краснополья; в январе умирают дочери Павла Трофимова Матрона и Иулиания.",
+   "src": [
+    "МК 1776–1799",
+    "/places/krasnopolye/index/mk1776/?q=Павел Трофимов"
+   ]
+  },
+  {
+   "y": "1778–1779",
+   "scope": "krasnopolye",
+   "t": "В слободе три церкви: соборная Успенская, Николаевская и Архангельская.",
+   "src": [
+    "Наши предки: Краснополье",
+    "https://nashipredki.com/location/krasnopole-posjolok-gorodskogo-tipa-70134"
+   ]
+  },
+  {
+   "y": "1780",
+   "scope": "sloboda",
+   "t": "Слободско-Украинская губерния преобразована в Харьковское наместничество.",
+   "src": [
+    "Wikipedia: Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1782",
+   "scope": "rod",
+   "t": "4-я ревизия: дворы Никифора Трофимова (60 лет), Павла Трофимова (67) и Гаврилы Никифорова (34) Осичных.",
+   "src": [
+    "РС 1782",
+    "/places/krasnopolye/index/rs1782/?q=Осич"
+   ]
+  },
+  {
+   "y": "1783",
+   "scope": "rod",
+   "t": "1 марта умирает Павел Трофимов Осичной, 70 лет.",
+   "src": [
+    "МК 1783, смерти № 15",
+    "/places/krasnopolye/index/mk1776/?q=Павел Трофимов"
+   ]
+  },
+  {
+   "y": "1789",
+   "scope": "world",
+   "t": "Начало Великой французской революции.",
+   "src": [
+    "Wikipedia: French Revolution",
+    "https://en.wikipedia.org/wiki/French_Revolution"
+   ]
+  },
+  {
+   "y": "1790",
+   "scope": "rod",
+   "t": "26 октября у Ивана Павлова сына Осичного рождается сын Дмитрий.",
+   "src": [
+    "МК Успенской церкви 1790, № 73 (FamilySearch)",
+    "https://www.familysearch.org/ark:/61903/3:1:3QHV-7Q1C-W329-P"
+   ]
+  },
+  {
+   "y": "1796",
+   "scope": "sloboda",
+   "t": "Наместничество снова становится Слободско-Украинской губернией.",
+   "src": [
+    "Wikipedia: Sloboda Ukraine",
+    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+   ]
+  },
+  {
+   "y": "1812",
+   "scope": "russia",
+   "t": "Отечественная война: вторжение армии Наполеона в Россию.",
+   "src": [
+    "Wikipedia: French invasion of Russia",
+    "https://en.wikipedia.org/wiki/French_invasion_of_Russia"
+   ]
+  },
+  {
+   "y": "1831",
+   "scope": "rod",
+   "t": "Умирает Гаврило Никифоров Осычный (по ревизии 1835 года).",
+   "src": [
+    "РС 1835",
+    "/places/krasnopolye/index/rs1835/?q=Осыч"
+   ]
+  },
+  {
+   "y": "1835",
+   "scope": "sloboda",
+   "t": "Слободско-Украинская губерния переименована в Харьковскую; Краснополье — в Ахтырском уезде.",
+   "src": [
+    "Encyclopedia of Ukraine: Kharkiv gubernia",
+    "https://encyclopediaofukraine.com/pages%5CK%5CH%5CKharkivgubernia.htm"
+   ]
+  },
+  {
+   "y": "1837",
+   "scope": "rod",
+   "t": "Семья Филиппа Иванова Осычного в числе 50 дворов выходит из Краснополья на переселение в Саратовскую губернию.",
+   "src": [
+    "РС 1850",
+    "/places/krasnopolye/index/rs1850/?q=Осыч"
+   ]
+  },
+  {
+   "y": "1841",
+   "scope": "rod",
+   "t": "Иван Гаврилов Осычный с сыновьями в числе 93 дворов уходит из Краснополья в Екатеринославскую губернию (село Константиновское).",
+   "src": [
+    "РС 1850",
+    "/places/krasnopolye/index/rs1850/?q=Осыч"
+   ]
+  },
+  {
+   "y": "1853–1856",
+   "scope": "world",
+   "t": "Крымская война.",
+   "src": [
+    "Wikipedia: Crimean War",
+    "https://en.wikipedia.org/wiki/Crimean_War"
+   ]
+  },
+  {
+   "y": "1861",
+   "scope": "russia",
+   "t": "Отмена крепостного права в России.",
+   "src": [
+    "Wikipedia: Emancipation reform of 1861",
+    "https://en.wikipedia.org/wiki/Emancipation_reform_of_1861"
+   ]
+  },
+  {
+   "y": "1864",
+   "scope": "krasnopolye",
+   "t": "Казённая слобода Краснополье: 580 дворов, 3163 жителя, две церкви, три ярмарки.",
+   "src": [
+    "Наши предки: Краснополье",
+    "https://nashipredki.com/location/krasnopole-posjolok-gorodskogo-tipa-70134"
+   ]
+  },
+  {
+   "y": "1901",
+   "scope": "krasnopolye",
+   "t": "Через станцию Краснополье проходит первый поезд.",
+   "src": [
+    "Wikipedia: Krasnopillia, Sumy Oblast",
+    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+   ]
+  },
+  {
+   "y": "1905",
+   "scope": "sumy",
+   "t": "Во время революции 1905 года крестьянский союз провозглашает «Сумскую республику».",
+   "src": [
+    "Wikipedia: Sumy",
+    "https://en.wikipedia.org/wiki/Sumy"
+   ]
+  },
+  {
+   "y": "1914–1918",
+   "scope": "world",
+   "t": "Первая мировая война.",
+   "src": [
+    "Wikipedia: World War I",
+    "https://en.wikipedia.org/wiki/World_War_I"
+   ]
+  },
+  {
+   "y": "1917",
+   "scope": "russia",
+   "t": "Февральская и Октябрьская революции.",
+   "src": [
+    "Wikipedia: Russian Revolution",
+    "https://en.wikipedia.org/wiki/Russian_Revolution"
+   ]
+  }
+ ]
+}

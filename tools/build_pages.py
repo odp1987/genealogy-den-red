@@ -25,7 +25,7 @@ LEGAL = ("Если какие-либо сведения на сайте, по в
          f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Каждое обращение регистрируется и рассматривается, '
          "сведения при необходимости скрываются или удаляются.")
 
-MENU = [("rod/", "rod", "Род"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
+MENU = [("rod/", "rod", "Род"), ("chronicle/", "chronicle", "Хроника"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
         ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("families/", "families", "Семьи"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
 
@@ -425,7 +425,8 @@ def build(trees, SITE, TREES_DIR):
 <div class="st"><div class="yr">1837</div><h3>Переселение</h3><p>Семья Филиппа Ивановича «вышла на переселение в Саратовскую губернию». Такая помета в ревизии 1850 года стоит у {hh_sar} дворов Краснополья.</p></div>
 <div class="st"><div class="yr">1837–1920-е</div><h3>Краснянка</h3><p>Новоузенский уезд, с 1851 года Самарской губернии. В ревизии 1858 года семья записана под фамилией Осишный.</p></div>
 <div class="st"><div class="yr">XX–XXI век</div><h3>Заволжье и Саратов</h3><p>Чёрная Падина, <a href="places/munino/">Мунино</a>, Саратов. Родословная 2006 года, справки ЗАГС и семейная переписка.</p></div>
-</div></div></section>
+</div>
+<div class="btns" style="margin-top:18px"><a class="btn l" href="chronicle/">Хроника: годы рода и события эпохи</a></div></div></section>
 
 <section class="alt"><div class="wrap"><h2>Прямая линия</h2>
 <p class="sec-sub">От Никифора до составителя древа. Ссылки ведут на сканы ревизских сказок.</p>
@@ -465,7 +466,7 @@ def build(trees, SITE, TREES_DIR):
 <h1>Род Осышных</h1><p>Прямая мужская линия из {len(chain)} поколений и примыкающие ветви. В древе {len(people)} {plural(len(people), 'персона', 'персоны', 'персон')}, у каждой указаны источники.</p></div></div>
 <section><div class="wrap"><h2>Прямая линия</h2><p class="sec-sub">Годы рождения до 1860 года рассчитаны по возрасту в ревизских сказках.</p>
 {line_html("../", False)}
-<div class="btns"><a class="btn l" href="../tree/">Смотреть на древе</a><a class="btn l" href="../people/">Все персоны</a></div></div></section>
+<div class="btns"><a class="btn l" href="../tree/">Смотреть на древе</a><a class="btn l" href="../people/">Все персоны</a><a class="btn l" href="../chronicle/">Хроника рода и эпохи</a></div></div></section>
 <section class="alt"><div class="wrap"><h2>Ветви</h2><p class="sec-sub">Семьи, породнившиеся с Осышными. Карточка открывает справочник с отбором по ветви.</p>
 <div class="grid g4">{"".join(bcards)}</div></div></section>
 <section><div class="wrap"><h2>Открытые вопросы</h2><p class="sec-sub">Что ещё не доказано документом. Здесь нужна помощь архивов и родственников.</p>
@@ -714,6 +715,8 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
 <p>Совпадения с фамилиями исследования: Мирон Шпаков, мещанин, реестр 1660 года, л. 525 об. (с. 37 издания); Ивашко Дзюбаний, козак, реестр 1664 года, «список А», л. 129 (с. 216). Тождество с краснопольскими семьями XVIII века не доказано. Козак Мартын Краснополец (1660–1664, л. 495 об., 383 об., 270 об., 125, 23 об.) носит прозвище выходца из какого-то Краснополя, к нашему Краснополью оно не относится.</p></div></div></section>"""
     write("sources/index.html", page("../", "sources", f"Источники — {SITE_NAME}", srcp))
     build_documents.build(write, page)
+    import build_chronicle
+    build_chronicle.build(write, page)
     build_indexes.build(write, page)
 
     # ---------- Об исследовании

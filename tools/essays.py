@@ -2,7 +2,7 @@
 
 Формат файла: абзацы текста со сносками [1], [2]…; после строки «## Источники» — нумерованный
 список «1. текст». В тексте источников ссылки вида [подпись](https://…) или [подпись](/places/…)
-(путь от корня сайта) и голые https-адреса. Правило (пользователь, 06.12.2026): в очерке только
+(путь от корня сайта) и голые https-адреса. Абзац, который начинается с «### », — подзаголовок раздела очерка. Правило (пользователь, 06.12.2026): в очерке только
 факты из найденных источников и документов исследования, у каждого факта — сноска.
 """
 import html, re
@@ -37,7 +37,9 @@ def section(key, root, alt=False):
         m = re.match(r"(\d+)\.\s+(.*)", ln.strip())
         if m:
             items.append((m.group(1), m.group(2)))
-    body = "\n".join(f"<p>{_inline(p, root, key)}</p>" for p in paras)
+    body = "\n".join(
+        f"<h3>{_inline(p[4:].strip(), root, key)}</h3>" if p.startswith("### ") else f"<p>{_inline(p, root, key)}</p>"
+        for p in paras)
     lis = "\n".join(f'<li id="es-{key}-{n}" value="{n}">{_inline(t, root, key)}</li>' for n, t in items)
     return f"""<section{' class="alt"' if alt else ''} id="essay"><div class="wrap"><h2>Исторический очерк</h2>
 <p class="sec-sub">Очерк составлен только по найденным источникам и документам исследования. Цифра у факта ведёт к источнику.</p>

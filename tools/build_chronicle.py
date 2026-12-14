@@ -11,11 +11,13 @@ DATA = Path(__file__).resolve().parent / "data" / "chronology.json"
 SCOPES = [  # ключ, подпись, цвет метки
     ("rod", "Семья", "#8c3b2a"),
     ("krasnopolye", "Краснополье", "#2f5d50"),
+    ("zavolzhye", "Краснянка и Заволжье", "#3f7f8c"),
     ("sumy", "Сумы и Сумский полк", "#4b6a8a"),
     ("sloboda", "Слобожанщина и казачество", "#9a6b12"),
     ("russia", "Россия", "#6b4c7a"),
     ("world", "Мир", "#5d5a52"),
 ]
+# Порядок строк внутри года: семья, затем места рода, затем эпоха.
 CSS = """
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
 .chips label{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-size:15px}
@@ -76,7 +78,7 @@ def build(write, page):
     chips = "".join(f'<label><input type="checkbox" value="{k}" checked><i style="background:{c}"></i>{E(t)}</label>' for k, t, c in SCOPES)
     body = f"""<style>{CSS}</style>
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="../">Главная</a> / Хроника</div>
-<h1>Хроника: род и эпоха</h1><p>Годы из документов рода рядом с тем, что в это время происходило в мире, в России, на Слобожанщине и в Сумском полку, в самом Краснополье. От основания Краснополья около 1640 года до революции 1917 года.</p></div></div>
+<h1>Хроника: род и эпоха</h1><p>Годы из документов рода рядом с тем, что в это время происходило в мире, в России, на Слобожанщине и в Сумском полку, в самом Краснополье, а после переселения — в Краснянке и других сёлах Заволжья. От основания Краснополья около 1640 года до переезда семьи в Мунино в 1982 году.</p></div></div>
 <section><div class="wrap">
 <div class="note">Строки «Семья» взяты из документов исследования: переписей, ревизий, метрических книг; у каждой ссылка на поимённый индекс или скан. Остальные события — по справочным изданиям, у каждого указан источник. Отметьте, какие линии показывать.</div>
 <div class="chips" role="group" aria-label="Что показывать">{chips}</div>

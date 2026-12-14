@@ -136,6 +136,8 @@ section.alt .route .st::before{background:#efe8d8}
 .line .n{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--card);border:2px solid var(--acc);color:var(--acc);font:600 16px/36px Georgia,serif;text-align:center}
 .line .nm{font:600 20px/1.3 Georgia,serif}.line .yr{color:var(--dim);font-size:14px;margin-left:8px;white-space:nowrap}
 .line .pl{font-size:14px;color:var(--green);margin-top:2px}.line .nt{font-size:15px;color:#4a453c;margin:6px 0 4px;max-width:820px}
+.line li.hyp .n{border-style:dashed;color:var(--dim);border-color:var(--dim)}.line li.hyp .nm{color:#4a453c}
+.line li.gap{padding-bottom:14px}.line li.gap .n{border:none;background:none;color:var(--dim);font-size:22px}.line li.gap .nt{font-style:italic;color:var(--dim);margin-top:8px}
 .line.compact li{padding-bottom:14px}.line.compact .nm{font-size:18px}
 table.t{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
 table.t th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:#f1e9d8;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -393,7 +395,19 @@ def build(trees, SITE, TREES_DIR):
             pl = f'<div class="pl">{E(p["place"].replace(" / ", " · "))}</div>' if p["place"] else ""
             li.append(f'<li><span class="n">{i}</span><span class="nm">{E(full_name(p))}</span><span class="yr">{E(years(p))}</span>'
                       f'{pl}{nt}<div>{src_tags(p, 2 if compact else 99)}</div></li>')
-        return f'<ol class="line{" compact" if compact else ""}">' + "".join(li) + "</ol>"
+        # Вероятные ранние поколения (не доказаны): Федор → Трофим Федорович; связь Трофима с Никифором, отцом Гаврилы, не установлена.
+        tro = next((p for p in people if (p.get("givn") or "") == "Трофим Федорович"), None)
+        pre = []
+        if tro and chain:
+            fed = next((p for p in people if p["id"] in tro["parents"]), None)
+            for p, why in ((fed, "известен по отчеству сына"), (tro, "ревизия 1744 г., вероятно и перепись 1732 г.")):
+                if not p: continue
+                nt = "" if compact else f'<div class="nt">{E(first_sentences(p["note"], 1))}</div>'
+                pre.append(f'<li class="hyp"><span class="n">?</span><span class="nm">{E(full_name(p))}</span><span class="yr">{E(years(p))}</span>'
+                           f'<div class="pl">Краснополье · {why}</div>{nt}<div>{src_tags(p, 2 if compact else 99)}</div></li>')
+            pre.append('<li class="gap"><span class="n">⋮</span><div class="nt">Не доказано: тот ли Никифор, отец Гаврилы, — Никифор Трофимович (ок. 1722), сын Трофима. '
+                       'Другого Никифора Осичного подходящего возраста в документах нет, но прямой записи о родстве тоже нет.</div></li>')
+        return f'<ol class="line{" compact" if compact else ""}">' + "".join(pre) + "".join(li) + "</ol>"
 
     # ---------- Главная
     place_cards = f"""
@@ -430,7 +444,7 @@ def build(trees, SITE, TREES_DIR):
 <div class="btns" style="margin-top:18px"><a class="btn l" href="chronicle/">Хроника: годы рода и события эпохи</a></div></div></section>
 
 <section class="alt"><div class="wrap"><h2>Прямая линия</h2>
-<p class="sec-sub">От Никифора до составителя древа. Ссылки ведут на сканы ревизских сказок.</p>
+<p class="sec-sub">От Трофима Федоровича (вероятно) и Никифора до составителя древа. Знаком «?» отмечены поколения, связь которых с линией ещё не доказана. Ссылки ведут на сканы.</p>
 {line_html("", True)}
 <div class="btns" style="margin-top:8px"><a class="btn l" href="rod/">Подробно о роде и ветвях</a><a class="btn l" href="people/">Справочник всех персон</a></div>
 </div></section>

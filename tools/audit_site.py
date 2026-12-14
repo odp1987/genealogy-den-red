@@ -130,16 +130,20 @@ for f in allfiles:
     for rx, name in FORBIDDEN:
         for m in re.finditer(rx, t):
             ctx = t[max(0, m.start() - 60): m.end() + 60].replace('\n', ' ')
-            hits[name].append((os.path.relpath(f, ROOT), ctx))
+            wide = t[max(0, m.start() - 600): m.end() + 600]
+            hits[name].append((os.path.relpath(f, ROOT), ctx, wide))
 for name, lst in hits.items():
     # МК 1916/1918 и ЗАГС разрешено упоминать как документ в перечне (без людей)
     if name.startswith(('МК 1916', 'ЗАГС')):
+        # Запрет касается книг Краснянки 1916–1918 и ЗАГС волости (ГАСО 637-15-42). МК 1916 других сёл
+        # (напр. Гиагинской, НАРА 77-2-97) пользователь опубликовал сам (PR 31, В80) — их не считаем.
         lst = [x for x in lst if not x[0].startswith(('places/documents/', 'sources/'))
-               and not re.search(r'не публику|закрыт|только в закрытом', x[1])]
+               and not re.search(r'не публику|закрыт|только в закрытом', x[1])
+               and not re.search(r'Гиагинск|Вознесенск|НАРА|Маложиленко', x[2])]
         level = 'warn'
     else:
         level = 'error'
-    for f, ctx in lst[:5]:
+    for f, ctx, *_ in lst[:5]:
         add(level, 'privacy', f, f'{name}: …{ctx}…')
     if len(lst) > 5:
         add(level, 'privacy', lst[5][0], f'{name}: ещё {len(lst) - 5} совпадений')

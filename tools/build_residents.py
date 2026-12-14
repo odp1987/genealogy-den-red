@@ -98,6 +98,13 @@ def people_of(head, body, ix, part_name):
             add(r, g(r, giv), sx, "", g(r, col(H, "дата_рождения", "дата_рожд")), "родилась" if sx == "ж" else "родился",
                 det="родители: " + g(r, H["родители"]))
             continue
+        if "тип" in H and "родители_или_супруг" in H:      # МК одной таблицей: рождение / брак / смерть
+            t = g(r, H["тип"]); sx = g(r, sex)
+            rl = {"рождение": "родилась" if sx == "ж" else "родился", "смерть": "умер(ла)"}.get(t, "жених" if sx == "м" else "невеста" if t == "брак" else t)
+            ps = g(r, H["родители_или_супруг"])
+            det = (("родители: " if t == "рождение" else "супруг(а): " if t == "брак" else "родные: ") + ps) if ps else ""
+            add(r, " ".join(x for x in (g(r, sur), g(r, giv), g(r, pat)) if x), sx, g(r, col(H, "возраст")), g(r, col(H, "дата")), rl, g(r, col(H, "семья_РС")), det)
+            continue
         hh = col(H, "глава двора", "глава семьи")
         if hh is not None:                                 # перепись по дворам
             add(r, g(r, hh), "м", g(r, age_col(H, y)), "", "глава двора", g(r, col(H, "№")),
@@ -126,7 +133,7 @@ def scan_of(ix, H, r):
         ya, fs = BI.kp_scan(r, H, ix["film"])
         return [ya, fs.rsplit("?i=", 1)[-1] if fs else "", ""]
     if ix["mode"] == "gen":
-        return BI.gen_scan(r, H, ix["film"])
+        return BI.gen_scan(r, H, ix["film"], ix.get("ya_root", ""))
     return ["", "", BI.kr_file(r, H)]
 
 

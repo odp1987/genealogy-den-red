@@ -20,7 +20,7 @@ YA_KP = "https://disk.yandex.ru/d/gnkr9j3OLwPW_A/"
 FS_FILM = "https://www.familysearch.org/search/film/{film}?i={i}"   # i — номер изображения с нуля
 
 # Колонки, которые не выводятся в таблицу: общие для документа (даны в шапке) или служебные.
-DROP = {"ревизия", "плёнка", "документ", "индексатор", "расшифровал", "ссылка_на_скан", "ссылка", "ссылка_на_скан_имена",
+DROP = {"ревизия", "плёнка", "документ", "скан", "индексатор", "расшифровал", "ссылка_на_скан", "ссылка", "ссылка_на_скан_имена",
         "ссылка_на_скан_замечания", "шифр", "дело"}
 LINK_COLS = ("ссылка_на_скан", "ссылка_на_скан_имена", "ссылка")
 FRAME_COLS = ("кадр", "кадр_имена", "кадр_жених")
@@ -84,11 +84,16 @@ def place_of(text, default):
     return default
 
 
-def gen_scan(row, H, film):
-    """Общий случай: [ссылка Яндекс.Диска, номер изображения FamilySearch (с нуля), имя файла копии]."""
+def gen_scan(row, H, film, ya_root=""):
+    """Общий случай: [ссылка Яндекс.Диска (или другая открытая ссылка на кадр), номер изображения FamilySearch (с нуля), имя файла копии].
+    ya_root (manifest) — открытая папка Яндекс.Диска, от которой отсчитан относительный путь в колонке «скан»."""
     url = next((row[H[c]] for c in LINK_COLS if c in H and row[H[c]]), "")
+    if not url and ya_root and "скан" in H and row[H["скан"]] and not row[H["скан"]].startswith("http"):
+        url = ya_root + row[H["скан"]]
     fr = next((row[H[c]] for c in FRAME_COLS if c in H and row[H[c]]), "")
     ya = YA + quote(url[len(YA):], safe="/%") if url.startswith(YA) else ""
+    if not ya and url.startswith("https://") and "familysearch.org/ark:" not in url:
+        ya = url                                   # открытая копия вне Яндекс.Диска (Commons и т. п.)
     m = re.match(r"\d+$", fr.strip())
     fs = str(int(fr) - 1) if (film and m) else ""
     f = ""
@@ -155,7 +160,7 @@ def compact_gen(rows, n):
     return [r[:n] + [r[n][len(pre):] if r[n] else ""] + r[n + 1:] for r in rows], pre
 
 
-def part_data(path, mode, film=None):
+def part_data(path, mode, film=None, ya_root=""):
     head, body = read_tsv(path)
     H = {h: i for i, h in enumerate(head)}
     keep = [i for i, h in enumerate(head) if h not in DROP]
@@ -167,7 +172,7 @@ def part_data(path, mode, film=None):
         if mode == "kp":
             cells += kp_scan(r, H, film)
         elif mode == "gen":
-            cells += gen_scan(r, H, film)
+            cells += gen_scan(r, H, film, ya_root)
         else:
             cells += [kr_file(r, H)]
         rows.append(cells)
@@ -194,7 +199,7 @@ def registry():
             continue
         film = d.get("film") or None
         out.append(dict(place=d["place"], slug=d["slug"], k=d["k"], y=d["y"], t=d["t"], c=d["c"], mode="gen", film=film,
-                        place_col=d.get("place_col"), parts=[(p["code"], p["name"]) for p in d["parts"]],
+                        place_col=d.get("place_col"), ya_root=d.get("ya_root", ""), parts=[(p["code"], p["name"]) for p in d["parts"]],
                         links=([("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")] if film else [])
                         + [tuple(x) for x in d.get("links", [])], note=d.get("note"), ev=d.get("ev")))
     return out
@@ -220,7 +225,7 @@ SCRIPT = """<script>
 const P=__P__,MODE="__M__";const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");let lim=200,cur=0;
-const W=new Set(["чтение дословно","примечание","варианты","родители","восприемники","поручители","жених","невеста","умерший","та же семья в РС1811","та же семья в РС1816","та же семья в РС1858","та же семья в других ревизиях","выбыл когда и куда"]);
+const W=new Set(["чтение дословно","примечание","варианты","родители","восприемники","поручители","жених","невеста","умерший","та же семья в РС1811","та же семья в РС1816","та же семья в РС1858","та же семья в других ревизиях","выбыл когда и куда","дословно","родители или супруг","восприемники поручители"]);
 function tabs(){const t=$("#tabs");if(P.length<2){t.style.display="none";return;}
  t.innerHTML=P.map((p,i)=>`<a href="#${i}" data-i="${i}" class="${i===cur?'on':''}">${esc(p.name)} <span style="opacity:.7">${p.rows.length}</span></a>`).join("");
  t.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();cur=+a.dataset.i;lim=200;tabs();head();draw();});}
@@ -251,7 +256,7 @@ def build(write, page):
         root = "../../../../"
         dl = []
         for code, name in ix["parts"]:
-            d, tsv = part_data(DIR / ix["place"] / f"{code}.tsv", ix["mode"], ix["film"])
+            d, tsv = part_data(DIR / ix["place"] / f"{code}.tsv", ix["mode"], ix["film"], ix.get("ya_root", ""))
             d["name"] = name or "Индекс"
             parts.append(d); total += len(d["rows"])
             write(f"{url(ix)}{code}.tsv", tsv)
@@ -281,7 +286,7 @@ def build(write, page):
         ext = "".join(f'<a class="pill" href="{E(u)}" target="_blank" rel="noopener">{E(t)} ↗</a> ' for t, u in ix["links"])
         body = f"""<style>{CSS}</style>
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="{root}">Главная</a> / <a href="{root}places/">Населённые пункты</a> / <a href="{root}places/{ix['place']}/">{E(PLACES[ix['place']])}</a> / <a href="{root}places/indexes/">Индексы документов</a> / {E(ix['k'])} {ix['y']}</div>
-<h1>{E(KIND[ix['k']])} {ix['y']} года — поимённый индекс</h1><p>{E(PLACES[ix['place']])}. {E(ix['t'])}. {num(total)} {what}, по строке на каждого, со ссылкой на кадр.</p></div></div>
+<h1>{E(KIND[ix['k']])} {ix['y']} {"годов" if "–" in str(ix['y']) else "года"} — поимённый индекс</h1><p>{E(PLACES[ix['place']])}. {E(ix['t'])}. {num(total)} {what}, по строке на каждого, со ссылкой на кадр.</p></div></div>
 <section><div class="wrap">
 <div class="note"><b>Документ.</b> {E(ix['c'])}.<br>{scan_note}<br><b>Чтение.</b> В колонке «уверенность» отмечено, насколько надёжно прочитана строка: уверенно, вероятно или спорно; знак «(?)» стоит у неуверенно прочитанных слов. Дословная запись дана в колонке «чтение дословно», где она есть. Родство однофамильцев, если его нет в самом документе, не установлено.</div>
 <p style="margin-top:12px">{ext}<span class="dlinks">{" ".join(dl)}</span> · <a href="{root}places/documents/#{ix['place']}">Все документы села</a></p>
@@ -331,4 +336,4 @@ def gen_ev(ix):
 
 def index_map():
     """(село, вид, год) -> путь страницы индекса от корня сайта; для перечня документов."""
-    return {(ix["place"], ix["k"], ix["y"]): url(ix) for ix in registry()}
+    return {(ix["place"], ix["k"], int(str(ix["y"])[:4])): url(ix) for ix in registry()}

@@ -9,7 +9,7 @@
 
 Страницы: /places/<село>/index/<код>/ (таблица с поиском, ссылками на кадры и выгрузкой TSV) и
 /places/indexes/ (список всех индексов). Ссылки на них ставит перечень документов (build_documents.py)."""
-import csv, json, html, re
+import collections, csv, json, html, re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -251,6 +251,7 @@ const h=+location.hash.slice(1);if(h>0&&h<P.length)cur=h;tabs();head();draw();
 def build(write, page):
     reg = registry()
     lst = []
+    dup = collections.Counter((i["place"], i["k"], str(i["y"])) for i in reg)
     for ix in reg:
         parts, total = [], 0
         root = "../../../../"
@@ -302,7 +303,9 @@ def build(write, page):
             data.append({"name": p["name"], "cols": p["cols"], "rows": rows, "ya": pre,
                          "fs": f"https://www.familysearch.org/search/film/{ix['film']}?i=" if ix["film"] else ""})
         script = SCRIPT.replace("__P__", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")).replace("__M__", ix["mode"])
-        write(f"{url(ix)}index.html", page(root, "places", f"{KIND[ix['k']]} {ix['y']}, {PLACES[ix['place']]} — поимённый индекс", body, script))
+        church = re.search(r"([А-ЯЁ][\w-]*(?:ая|ой) церк\w*)", ix["t"]) if dup[(ix["place"], ix["k"], str(ix["y"]))] > 1 else None
+        title = f"{KIND[ix['k']]} {ix['y']}" + (f" ({church.group(1)})" if church else "")
+        write(f"{url(ix)}index.html", page(root, "places", f"{title}, {PLACES[ix['place']]} — поимённый индекс", body, script))
         lst.append(ix)
 
     # ---- общий список индексов

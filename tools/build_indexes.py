@@ -59,7 +59,7 @@ for y, t, c in [
 PLACE_LIST = json.loads((DIR / "places.json").read_text(encoding="utf-8"))["places"]
 PLACES = {p["key"]: p["name"] for p in PLACE_LIST}
 MANIFEST = json.loads((DIR / "manifest.json").read_text(encoding="utf-8"))
-KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость", "Список": "Поимённый список", "Перепись": "Перепись"}
+KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость", "Список": "Поимённый список", "Перепись": "Перепись", "Инвентарь": "Инвентарь имения"}
 YA = "https://disk.yandex.ru/d/"
 
 

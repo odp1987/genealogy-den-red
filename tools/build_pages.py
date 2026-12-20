@@ -26,7 +26,7 @@ LEGAL = ("Если какие-либо сведения на сайте, по в
          f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Каждое обращение регистрируется и рассматривается, '
          "сведения при необходимости скрываются или удаляются.")
 
-MENU = [("rod/", "rod", "Род"), ("chronicle/", "chronicle", "Хроника"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
+MENU = [("rod/", "rod", "Род"), ("chronicle/", "chronicle", "Хроника"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"), ("photos/", "photos", "Фото"),
         ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("families/", "families", "Семьи"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
 
@@ -738,6 +738,8 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
     import build_chronicle
     build_chronicle.build(write, page)
     build_byt.build(write, page)
+    import build_photos
+    build_photos.build(write, page, trees, SITE)
     build_indexes.build(write, page)
 
     # ---------- Об исследовании

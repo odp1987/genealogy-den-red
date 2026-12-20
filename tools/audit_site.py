@@ -185,6 +185,16 @@ try:
             add('warn', 'documents', 'places/documents/index.html', f'{pl["name"]}: индекс {ix["k"]} {ix["y"]} опубликован, а в перечне такого документа нет')
         elif not any(d['st'] in ('full', 'part') and not d.get('noix') for d in ds):
             add('warn', 'documents', 'places/documents/index.html', f'{pl["name"]}: индекс {ix["k"]} {ix["y"]} опубликован, а в перечне состояние «{ds[0]["st"]}» и нет ссылки на индекс')
+    # страницы индексов, которые лежат в site/, но выпали из manifest.json (так бывает, когда параллельные
+    # ветки сливаются со старой копией manifest): страница остаётся, а из списков и «Жителей» документ пропадает
+    reg = {(ix['place'], ix['slug']) for ix in build_indexes.registry()}
+    for pl in sorted(os.listdir(os.path.join(ROOT, 'places'))):
+        d = os.path.join(ROOT, 'places', pl, 'index')
+        if os.path.isdir(d):
+            for slug in sorted(os.listdir(d)):
+                if os.path.isdir(os.path.join(d, slug)) and (pl, slug) not in reg:
+                    add('warn', 'documents', f'places/{pl}/index/{slug}/index.html',
+                        'страница индекса есть, а в manifest.json/build_indexes.py документа нет — проверь, не потерялась ли запись при слиянии')
 except Exception as e:
     add('info', 'documents', 'places/documents/index.html', f'сверка перечня с индексами не выполнена: {e}')
 

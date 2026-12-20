@@ -324,9 +324,40 @@ def build(write, page):
 <h1>Поимённые индексы ревизий и метрических книг</h1><p>Каждый разобранный документ — отдельной таблицей: строка на человека или запись, со ссылкой на кадр. Таблицы можно искать и скачивать.</p></div></div>
 <section><div class="wrap">
 <div class="note">Здесь собраны документы, прочитанные целиком. Что ещё не разобрано и чего у нас нет, показывает <a href="../documents/">перечень метрических книг и ревизий по сёлам</a>. Новые документы добавляются по мере разбора. Все люди одного села из всех его документов собраны на странице «Жители по документам» этого села. Записи метрических книг 1916–1918 годов и книги ЗАГС на сайте не публикуются.</div>
+{downloads_html()}
 {"".join(secs)}</div></section>"""
+    copy_downloads(write)
     write("places/indexes/index.html", page("../../", "places", "Поимённые индексы ревизий и метрических книг — Родословная сёл", body))
     return lst
+
+
+# Сводные книги Excel (собираются в genealogy-research, research/excel/) — кладутся в tools/data/downloads/
+DOWNLOADS = [
+    ("РС_Краснянка_Салтово.xlsx", "Все ревизии Салтова и Краснянки одной книгой Excel",
+     "Салтово: РС 1835, 1850, 1858 и поимённый список 1864; Краснянка: РС 1858 и исповедные ведомости 1859. "
+     "Листы «Семьи» прослеживают каждую семью по всем документам, лист «Все_люди» связывает одного человека между ревизиями "
+     "(связи с пометкой «авто» — подсказка по имени, отчеству и возрасту, а не доказательство)."),
+]
+DL_DIR = Path(__file__).resolve().parent / "data" / "downloads"
+
+
+def downloads_html():
+    items = []
+    for fn, title, desc in DOWNLOADS:
+        f = DL_DIR / fn
+        if f.exists():
+            items.append(f'<p><a class="btn" href="{quote(fn)}" download>⬇ {E(title)}</a> <span style="color:#777">({f.stat().st_size / 1e6:.1f} МБ, xlsx)</span><br>{E(desc)}</p>')
+    return f'<h2 style="margin-top:22px">Сводные таблицы Excel</h2>{"".join(items)}' if items else ""
+
+
+def copy_downloads(write):
+    site = Path(__file__).resolve().parent.parent / "site" / "places" / "indexes"
+    site.mkdir(parents=True, exist_ok=True)
+    for fn, _, _ in DOWNLOADS:
+        f = DL_DIR / fn
+        if f.exists():
+            (site / fn).write_bytes(f.read_bytes())
+            print(f"OK: {site / fn}")
 
 
 def gen_ev(ix):

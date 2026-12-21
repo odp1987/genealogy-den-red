@@ -29,6 +29,7 @@ CSS = """
 .chron .sc{display:inline-block;font-size:12.5px;font-weight:600;color:#fff;background:var(--c);border-radius:99px;padding:2px 10px;vertical-align:2px}
 .chron p{margin:4px 0 2px}
 .chron .src{font-size:14px;color:var(--dim)}
+.chron .srcnote{display:block;font-style:italic}
 .chron li.rod{background:linear-gradient(90deg,rgba(140,59,42,.07),transparent 70%);border-radius:0 10px 10px 0}
 .chron li.rod p{font-weight:600}
 .cent{font-family:Georgia,serif;font-size:24px;margin:30px 0 8px}
@@ -68,12 +69,16 @@ def build(write, page):
         if c != cur:
             flush(); cur, items = c, []
         lab, color = col[e["scope"]]
-        st, url = e["src"]
-        href = (root + url.lstrip("/")) if url.startswith("/") else url
-        ext = "" if url.startswith("/") else ' target="_blank" rel="noopener"'
+        srcs = e["src"] if isinstance(e["src"][0], list) else [e["src"]]
+        links = []
+        for st, url in srcs:
+            href = (root + url.lstrip("/")) if url.startswith("/") else url
+            ext = "" if url.startswith("/") else ' target="_blank" rel="noopener"'
+            links.append(f'<a href="{E(href)}"{ext}>{E(st)}{"" if url.startswith("/") else " ↗"}</a>')
+        note = f' <span class="srcnote">{E(e["note"])}</span>' if e.get("note") else ""
         items.append(f'<li class="{"rod" if e["scope"] == "rod" else ""}" data-s="{e["scope"]}" style="--c:{color}">'
                      f'<span class="y">{E(e["y"])}</span><span class="sc">{E(lab)}</span><p>{E(e["t"])}</p>'
-                     f'<div class="src">Источник: <a href="{E(href)}"{ext}>{E(st)}{"" if url.startswith("/") else " ↗"}</a></div></li>')
+                     f'<div class="src">{"Источники" if len(links) > 1 else "Источник"}: {"; ".join(links)}{note}</div></li>')
     flush()
     chips = "".join(f'<label><input type="checkbox" value="{k}" checked><i style="background:{c}"></i>{E(t)}</label>' for k, t, c in SCOPES)
     body = f"""<style>{CSS}</style>

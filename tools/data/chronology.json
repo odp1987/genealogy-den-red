@@ -1,21 +1,22 @@
 {
- "_": "Хроника: годы рода рядом с событиями эпохи. scope: world — мир, russia — Россия, sloboda — Слободская Украина и слободское казачество, sumy — Сумы и Сумский полк, krasnopolye — Краснополье, rod — семья (документы исследования). У каждой строки источник src: [подпись, адрес]; адрес с «/» — страница сайта. Правило: только факты из найденных источников.",
+ "_": "Хроника: годы рода рядом с событиями эпохи. scope: world — мир, russia — Россия, sloboda — Слободская Украина и слободское казачество, sumy — Сумы и Сумский полк, krasnopolye — Краснополье, rod — семья (документы исследования). У каждой строки источник src: [подпись, адрес] или список таких пар; необязательное note — пояснение о расхождении источников; адрес с «/» — страница сайта. Правило: только факты из найденных источников.",
  "events": [
   {
    "y": "1637–1638",
    "scope": "sloboda",
    "t": "После восстания Острянина из Речи Посполитой на земли будущей Слобожанщины приходит много беженцев-украинцев.",
    "src": [
-    "Wikipedia: Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
-   ]
+    "Википедия: «Слободская Украина»",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
+   ],
+   "note": "Рус. и укр. Википедии датируют восстание Острянина 1638 годом."
   },
   {
    "y": "ок. 1640",
    "scope": "krasnopolye",
    "t": "Основано Краснополье — как крепость на южной границе Русского государства.",
    "src": [
-    "Encyclopedia of Ukraine: Krasnopillia",
+    "Энциклопедия Украины (англ.): «Краснополье»",
     "https://www.encyclopediaofukraine.com/pages%5CK%5CR%5CKrasnopilia.htm"
    ]
   },
@@ -24,8 +25,8 @@
    "scope": "krasnopolye",
    "t": "В Краснополье в большом числе селятся крестьяне и казаки с Правобережной Украины.",
    "src": [
-    "Wikipedia: Krasnopillia, Sumy Oblast",
-    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+    "Википедия: «Краснополье»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29"
    ]
   },
   {
@@ -33,17 +34,24 @@
    "scope": "sumy",
    "t": "Казаки основывают город Сумы; точный год в литературе спорен.",
    "src": [
-    "Wikipedia: Sumy",
-    "https://en.wikipedia.org/wiki/Sumy"
-   ]
+    [
+     "Википедия: «Сумы»",
+     "https://ru.wikipedia.org/wiki/%D0%A1%D1%83%D0%BC%D1%8B"
+    ],
+    [
+     "Укр. Википедия: «Сумы»",
+     "https://uk.wikipedia.org/wiki/%D0%A1%D1%83%D0%BC%D0%B8"
+    ]
+   ],
+   "note": "Рус. Википедия: «предположительно в 1652 году»; укр.: 1655 год (указ 25 июля 1655 года)."
   },
   {
    "y": "1654",
    "scope": "russia",
    "t": "Переяславская рада: гетман Богдан Хмельницкий и казацкая старшина принимают подданство русского царя.",
    "src": [
-    "Wikipedia: Pereiaslav Agreement",
-    "https://en.wikipedia.org/wiki/Pereiaslav_Agreement"
+    "Википедия: «Переяславская рада»",
+    "https://ru.wikipedia.org/wiki/%D0%9F%D0%B5%D1%80%D0%B5%D1%8F%D1%81%D0%BB%D0%B0%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D1%80%D0%B0%D0%B4%D0%B0"
    ]
   },
   {
@@ -51,7 +59,7 @@
    "scope": "sumy",
    "t": "Образован Сумский слободской казачий полк; Сумы — его полковой город.",
    "src": [
-    "Encyclopedia of Ukraine: Sumy regiment",
+    "Энциклопедия Украины (англ.): «Сумский полк»",
     "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
    ]
   },
@@ -60,8 +68,8 @@
    "scope": "krasnopolye",
    "t": "Краснополье — сотенный город Сумского полка.",
    "src": [
-    "Wikipedia: Krasnopillia, Sumy Oblast",
-    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+    "Википедия: «Краснополье»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29"
    ]
   },
   {
@@ -69,8 +77,8 @@
    "scope": "krasnopolye",
    "t": "Татары разоряют Краснополье; в 1659 году многих жителей уводят в плен.",
    "src": [
-    "Wikipedia: Krasnopillia, Sumy Oblast",
-    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+    "Википедия: «Краснополье»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29"
    ]
   },
   {
@@ -78,7 +86,7 @@
    "scope": "world",
    "t": "Андрусовское перемирие делит Украину по Днепру между Россией и Речью Посполитой; на Слобожанщину идут переселенцы с обоих берегов.",
    "src": [
-    "Wikipedia: Sloboda Ukraine",
+    "Англ. Википедия: «Слободская Украина»",
     "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
    ]
   },
@@ -87,8 +95,8 @@
    "scope": "krasnopolye",
    "t": "В Краснополье 1136 жителей; у крепости две проезжие и двенадцать глухих башен.",
    "src": [
-    "Wikipedia: Krasnopillia, Sumy Oblast",
-    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+    "Википедия: «Краснополье»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29"
    ]
   },
   {
@@ -96,7 +104,7 @@
    "scope": "sumy",
    "t": "Сумский полк участвует в Чигиринских (1677–1678), Крымских (1687, 1689) и Азовских (1695–1696) походах.",
    "src": [
-    "Encyclopedia of Ukraine: Sumy regiment",
+    "Энциклопедия Украины (англ.): «Сумский полк»",
     "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
    ]
   },
@@ -105,8 +113,8 @@
    "scope": "russia",
    "t": "На престол вступает Пётр I (сначала вместе с братом Иваном V).",
    "src": [
-    "Wikipedia: Peter the Great",
-    "https://en.wikipedia.org/wiki/Peter_the_Great"
+    "Википедия: «Пётр I»",
+    "https://ru.wikipedia.org/wiki/%D0%9F%D1%91%D1%82%D1%80_I"
    ]
   },
   {
@@ -132,8 +140,8 @@
    "scope": "sloboda",
    "t": "Пётр I лишает слободские полки права выбирать полковников и сокращает число выборных казаков; в Сумском полку их 1200.",
    "src": [
-    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+    "Укр. Википедия: «Упразднение казацкого устройства в Слободской Украине»",
+    "https://uk.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D1%81%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BA%D0%BE%D0%B7%D0%B0%D1%86%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D1%81%D1%82%D1%80%D0%BE%D1%8E_%D0%B2_%D0%A1%D0%BB%D0%BE%D0%B1%D1%96%D0%B4%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96"
    ]
   },
   {
@@ -141,35 +149,48 @@
    "scope": "world",
    "t": "Северная война России со Швецией.",
    "src": [
-    "Wikipedia: Great Northern War",
-    "https://en.wikipedia.org/wiki/Great_Northern_War"
+    "Википедия: «Северная война»",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%B0%D1%8F_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0"
    ]
   },
   {
    "y": "1708–1709",
    "scope": "sumy",
-   "t": "С декабря 1708 по январь 1709 года в Сумах — ставка Петра I.",
+   "t": "С 26 декабря 1708 по 3 февраля 1709 года в Сумах — ставка Петра I.",
    "src": [
-    "Wikipedia: Sumy",
-    "https://en.wikipedia.org/wiki/Sumy"
-   ]
+    [
+     "Укр. Википедия: «Сумы»",
+     "https://uk.wikipedia.org/wiki/%D0%A1%D1%83%D0%BC%D0%B8"
+    ],
+    [
+     "Англ. Википедия: «Сумы»",
+     "https://en.wikipedia.org/wiki/Sumy"
+    ]
+   ],
+   "note": "Даты — по укр. Википедии; в англ. версии: «с декабря 1708 по январь 1709»."
   },
   {
    "y": "1709",
    "scope": "world",
    "t": "Полтавская битва: армия Петра I разбивает шведскую армию Карла XII.",
    "src": [
-    "Wikipedia: Battle of Poltava",
-    "https://en.wikipedia.org/wiki/Battle_of_Poltava"
+    "Википедия: «Полтавская битва»",
+    "https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D0%BB%D1%82%D0%B0%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%B1%D0%B8%D1%82%D0%B2%D0%B0"
    ]
   },
   {
    "y": "1732",
    "scope": "sloboda",
-   "t": "При Анне Иоанновне автономия Слободской Украины упразднена.",
+   "t": "Указом 12 марта 1732 года при Анне Иоанновне автономия Слободской Украины упразднена: казачьи полки преобразованы в армейские.",
    "src": [
-    "Wikipedia: Abolition of the Cossack system; Encyclopedia of Ukraine: Sumy regiment",
-    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+    [
+     "Википедия: «Слободская Украина»",
+     "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
+    ],
+    [
+     "Укр. Википедия: «Упразднение казацкого устройства в Слободской Украине»",
+     "https://uk.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D1%81%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BA%D0%BE%D0%B7%D0%B0%D1%86%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D1%81%D1%82%D1%80%D0%BE%D1%8E_%D0%B2_%D0%A1%D0%BB%D0%BE%D0%B1%D1%96%D0%B4%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96"
+    ]
    ]
   },
   {
@@ -177,7 +198,7 @@
    "scope": "sumy",
    "t": "В Сумском полку около 86 тысяч жителей, 3700 выборных казаков, 13 900 казацких подпомощников и 20 сотен.",
    "src": [
-    "Encyclopedia of Ukraine: Sumy regiment",
+    "Энциклопедия Украины (англ.): «Сумский полк»",
     "https://www.encyclopediaofukraine.com/pages%5CS%5CU%5CSumyregiment.htm"
    ]
   },
@@ -193,11 +214,22 @@
   {
    "y": "1743",
    "scope": "sloboda",
-   "t": "Елизавета Петровна восстанавливает казацкое самоуправление слободских полков; до этого года полковой центр Слобожанщины — Сумы.",
+   "t": "Елизавета Петровна восстанавливает казацкое самоуправление слободских полков. С 1732 по 1743 год столица Слобожанщины — Сумы.",
    "src": [
-    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
-   ]
+    [
+     "Укр. Википедия: «Упразднение казацкого устройства в Слободской Украине»",
+     "https://uk.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D1%81%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BA%D0%BE%D0%B7%D0%B0%D1%86%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D1%81%D1%82%D1%80%D0%BE%D1%8E_%D0%B2_%D0%A1%D0%BB%D0%BE%D0%B1%D1%96%D0%B4%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96"
+    ],
+    [
+     "Википедия: «Слободская Украина»",
+     "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
+    ],
+    [
+     "Англ. Википедия: «Слободская Украина»",
+     "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+    ]
+   ],
+   "note": "Рус. Википедия: Сумы стали столицей в 1732 году; англ.: были ею до 1743 года."
   },
   {
    "y": "1744",
@@ -213,8 +245,8 @@
    "scope": "russia",
    "t": "На престол вступает Екатерина II.",
    "src": [
-    "Wikipedia: Catherine the Great",
-    "https://en.wikipedia.org/wiki/Catherine_the_Great"
+    "Википедия: «Екатерина II»",
+    "https://ru.wikipedia.org/wiki/%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B0_II"
    ]
   },
   {
@@ -229,10 +261,10 @@
   {
    "y": "1763–1765",
    "scope": "sloboda",
-   "t": "Комиссия Щербинина готовит реформу; вместо казачьих полков формируются гусарские (Харьковский, Сумский, Ахтырский, Изюмский, Острогожский).",
+   "t": "С 1763 года комиссия Евдокима Щербинина готовит реформу; в 1763–1764 годах вместо казачьих полков формируются гусарские (Харьковский, Сумский, Ахтырский, Изюмский, Острогожский).",
    "src": [
-    "Wikipedia: Abolition of the Cossack system in Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Abolition_of_the_Cossack_system_in_Sloboda_Ukraine"
+    "Укр. Википедия: «Упразднение казацкого устройства в Слободской Украине»",
+    "https://uk.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D1%81%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BA%D0%BE%D0%B7%D0%B0%D1%86%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D1%81%D1%82%D1%80%D0%BE%D1%8E_%D0%B2_%D0%A1%D0%BB%D0%BE%D0%B1%D1%96%D0%B4%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96"
    ]
   },
   {
@@ -240,16 +272,23 @@
    "scope": "sloboda",
    "t": "Манифест Екатерины II упраздняет слободские казачьи полки; образована Слободско-Украинская губерния с центром в Харькове.",
    "src": [
-    "Wikipedia: Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
-   ]
+    [
+     "Укр. Википедия: «Упразднение казацкого устройства в Слободской Украине»",
+     "https://uk.wikipedia.org/wiki/%D0%A1%D0%BA%D0%B0%D1%81%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F_%D0%BA%D0%BE%D0%B7%D0%B0%D1%86%D1%8C%D0%BA%D0%BE%D0%B3%D0%BE_%D1%83%D1%81%D1%82%D1%80%D0%BE%D1%8E_%D0%B2_%D0%A1%D0%BB%D0%BE%D0%B1%D1%96%D0%B4%D1%81%D1%8C%D0%BA%D1%96%D0%B9_%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%96"
+    ],
+    [
+     "Википедия: «Слободская Украина»",
+     "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
+    ]
+   ],
+   "note": "Дата манифеста — по укр. и англ. Википедиям; рус. Википедия («Слободская Украина») называет указ 20 мая 1765 года."
   },
   {
    "y": "1765",
    "scope": "krasnopolye",
    "t": "Краснополье из сотенного города становится войсковой слободой.",
    "src": [
-    "Encyclopedia of Ukraine: Krasnopillia",
+    "Энциклопедия Украины (англ.): «Краснополье»",
     "https://www.encyclopediaofukraine.com/pages%5CK%5CR%5CKrasnopilia.htm"
    ]
   },
@@ -258,8 +297,8 @@
    "scope": "world",
    "t": "Декларация независимости США.",
    "src": [
-    "Wikipedia: United States Declaration of Independence",
-    "https://en.wikipedia.org/wiki/United_States_Declaration_of_Independence"
+    "Википедия: «Декларация независимости США»",
+    "https://ru.wikipedia.org/wiki/%D0%94%D0%B5%D0%BA%D0%BB%D0%B0%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%D0%BD%D0%B5%D0%B7%D0%B0%D0%B2%D0%B8%D1%81%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D0%B8_%D0%A1%D0%A8%D0%90"
    ]
   },
   {
@@ -285,8 +324,8 @@
    "scope": "sloboda",
    "t": "Слободско-Украинская губерния преобразована в Харьковское наместничество.",
    "src": [
-    "Wikipedia: Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+    "Википедия: «Слободская Украина»",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
    ]
   },
   {
@@ -312,8 +351,8 @@
    "scope": "world",
    "t": "Начало Великой французской революции.",
    "src": [
-    "Wikipedia: French Revolution",
-    "https://en.wikipedia.org/wiki/French_Revolution"
+    "Википедия: «Великая французская революция»",
+    "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B0%D1%8F_%D1%84%D1%80%D0%B0%D0%BD%D1%86%D1%83%D0%B7%D1%81%D0%BA%D0%B0%D1%8F_%D1%80%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8F"
    ]
   },
   {
@@ -330,8 +369,8 @@
    "scope": "sloboda",
    "t": "Наместничество снова становится Слободско-Украинской губернией.",
    "src": [
-    "Wikipedia: Sloboda Ukraine",
-    "https://en.wikipedia.org/wiki/Sloboda_Ukraine"
+    "Википедия: «Слободская Украина»",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D0%BB%D0%BE%D0%B1%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F_%D0%A3%D0%BA%D1%80%D0%B0%D0%B8%D0%BD%D0%B0"
    ]
   },
   {
@@ -339,8 +378,8 @@
    "scope": "russia",
    "t": "Отечественная война: вторжение армии Наполеона в Россию.",
    "src": [
-    "Wikipedia: French invasion of Russia",
-    "https://en.wikipedia.org/wiki/French_invasion_of_Russia"
+    "Википедия: «Отечественная война 1812 года»",
+    "https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0_1812_%D0%B3%D0%BE%D0%B4%D0%B0"
    ]
   },
   {
@@ -357,7 +396,7 @@
    "scope": "sloboda",
    "t": "Слободско-Украинская губерния переименована в Харьковскую; Краснополье — в Ахтырском уезде.",
    "src": [
-    "Encyclopedia of Ukraine: Kharkiv gubernia",
+    "Энциклопедия Украины (англ.): «Харьковская губерния»",
     "https://encyclopediaofukraine.com/pages%5CK%5CH%5CKharkivgubernia.htm"
    ]
   },
@@ -384,8 +423,8 @@
    "scope": "world",
    "t": "Крымская война.",
    "src": [
-    "Wikipedia: Crimean War",
-    "https://en.wikipedia.org/wiki/Crimean_War"
+    "Википедия: «Крымская война»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D1%8B%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0"
    ]
   },
   {
@@ -393,8 +432,8 @@
    "scope": "russia",
    "t": "Отмена крепостного права в России.",
    "src": [
-    "Wikipedia: Emancipation reform of 1861",
-    "https://en.wikipedia.org/wiki/Emancipation_reform_of_1861"
+    "Википедия: «Отмена крепостного права в России»",
+    "https://ru.wikipedia.org/wiki/%D0%9E%D1%82%D0%BC%D0%B5%D0%BD%D0%B0_%D0%BA%D1%80%D0%B5%D0%BF%D0%BE%D1%81%D1%82%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BF%D1%80%D0%B0%D0%B2%D0%B0_%D0%B2_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8"
    ]
   },
   {
@@ -409,10 +448,10 @@
   {
    "y": "1901",
    "scope": "krasnopolye",
-   "t": "Через станцию Краснополье проходит первый поезд.",
+   "t": "2 августа 1901 года через станцию Краснополье проходит первый поезд.",
    "src": [
-    "Wikipedia: Krasnopillia, Sumy Oblast",
-    "https://en.wikipedia.org/wiki/Krasnopillia,_Sumy_Oblast"
+    "Википедия: «Краснополье»",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%BE%D0%BF%D0%BE%D0%BB%D1%8C%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C%29"
    ]
   },
   {
@@ -420,17 +459,18 @@
    "scope": "sumy",
    "t": "Во время революции 1905 года крестьянский союз провозглашает «Сумскую республику».",
    "src": [
-    "Wikipedia: Sumy",
+    "Англ. Википедия: «Сумы»",
     "https://en.wikipedia.org/wiki/Sumy"
-   ]
+   ],
+   "note": "В рус. и укр. статьях о Сумах «Сумская республика» не упоминается."
   },
   {
    "y": "1914–1918",
    "scope": "world",
    "t": "Первая мировая война.",
    "src": [
-    "Wikipedia: World War I",
-    "https://en.wikipedia.org/wiki/World_War_I"
+    "Википедия: «Первая мировая война»",
+    "https://ru.wikipedia.org/wiki/%D0%9F%D0%B5%D1%80%D0%B2%D0%B0%D1%8F_%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%8F_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0"
    ]
   },
   {
@@ -438,8 +478,8 @@
    "scope": "russia",
    "t": "Февральская и Октябрьская революции.",
    "src": [
-    "Wikipedia: Russian Revolution",
-    "https://en.wikipedia.org/wiki/Russian_Revolution"
+    "Википедия: «Революция 1917 года в России»",
+    "https://ru.wikipedia.org/wiki/%D0%A0%D0%B5%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8F_1917_%D0%B3%D0%BE%D0%B4%D0%B0_%D0%B2_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8"
    ]
   },
   {
@@ -591,8 +631,8 @@
    "scope": "world",
    "t": "Великая Отечественная война.",
    "src": [
-    "Wikipedia: Eastern Front (World War II)",
-    "https://en.wikipedia.org/wiki/Eastern_Front_(World_War_II)"
+    "Википедия: «Великая Отечественная война»",
+    "https://ru.wikipedia.org/wiki/%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B0%D1%8F_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B2%D0%BE%D0%B9%D0%BD%D0%B0"
    ]
   },
   {

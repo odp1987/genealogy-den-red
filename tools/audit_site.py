@@ -176,6 +176,8 @@ try:
     DOCS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'documents.json'), encoding='utf-8'))
     bykey = {pl['key']: pl for pl in DOCS['places']}
     for ix in build_indexes.registry():
+        if ix['k'] in ('ПМВ', 'Репрессии'):      # выборки из современных баз (gwar.mil.ru, roots.in.ua), не архивные дела
+            continue
         pl = bykey.get(ix['place'])
         if not pl:
             add('warn', 'documents', 'places/documents/index.html', f'индекс {ix["place"]} {ix["k"]} {ix["y"]} опубликован, а села нет в перечне документов')

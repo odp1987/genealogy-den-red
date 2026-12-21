@@ -652,6 +652,7 @@ draw();if(u.get("q"))document.getElementById("dvory").scrollIntoView();
 {essays.section("munino", "../../")}
 {history_section("munino", True)}
 {build_documents.teaser("munino", "../../")}
+{build_residents.block("munino", "../../", RES)}
 <section><div class="wrap"><h2>Жители Мунино в древе</h2><p class="sec-sub">Персоны древа, связанные с селом: {len(mun_people)}.</p>
 <div class="tw"><table class="t"><thead><tr><th>Имя</th><th>Годы</th><th>Заметка</th></tr></thead><tbody>{mrows}</tbody></table></div>
 <div class="btns" style="margin-top:18px"><a class="btn l" href="../../tree/">Смотреть на древе</a></div></div></section>"""

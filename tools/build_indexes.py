@@ -59,7 +59,8 @@ for y, t, c in [
 PLACE_LIST = json.loads((DIR / "places.json").read_text(encoding="utf-8"))["places"]
 PLACES = {p["key"]: p["name"] for p in PLACE_LIST}
 MANIFEST = json.loads((DIR / "manifest.json").read_text(encoding="utf-8"))
-KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость", "Список": "Поимённый список", "Перепись": "Перепись", "Инвентарь": "Инвентарь имения"}
+KIND = {"РС": "Ревизская сказка", "МК": "Метрическая книга", "ИВ": "Исповедная ведомость", "Список": "Поимённый список", "Перепись": "Перепись", "Инвентарь": "Инвентарь имения",
+        "Сказки": "Сказки о вольных черкасах", "Беглые": "Ведомости о беглых", "ПМВ": "Картотека потерь Первой мировой войны", "Репрессии": "Список репрессированных"}
 YA = "https://disk.yandex.ru/d/"
 
 
@@ -86,9 +87,12 @@ def place_col(head, ix):
     return None
 
 
-def place_of(text, default):
-    """Ключ НП по строке места из документа (places.json, match); иначе — НП документа."""
+def place_of(text, default, skip=()):
+    """Ключ НП по строке места из документа (places.json, match); иначе — НП документа.
+    skip (manifest place_skip) — НП, которые для этого документа не подходят (одноимённые сёла других губерний)."""
     for p in PLACE_LIST:
+        if p["key"] in skip:
+            continue
         if any(re.search(m, text or "") for m in p.get("match", [])):
             return p["key"]
     return default
@@ -209,7 +213,7 @@ def registry():
             continue
         film = d.get("film") or None
         out.append(dict(place=d["place"], slug=d["slug"], k=d["k"], y=d["y"], t=d["t"], c=d["c"], mode="gen", film=film,
-                        place_col=d.get("place_col"), ya_root=d.get("ya_root", ""), parts=[(p["code"], p["name"]) for p in d["parts"]],
+                        place_col=d.get("place_col"), place_skip=d.get("place_skip", ()), ya_root=d.get("ya_root", ""), parts=[(p["code"], p["name"]) for p in d["parts"]],
                         links=([("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")] if film else [])
                         + [tuple(x) for x in d.get("links", [])], note=d.get("note"), ev=d.get("ev")))
     return out
@@ -241,7 +245,7 @@ function tabs(){const t=$("#tabs");if(P.length<2){t.style.display="none";return;
  t.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();cur=+a.dataset.i;lim=200;tabs();head();draw();});}
 function head(){const p=P[cur];$("#ix thead").innerHTML="<tr><th>Скан</th>"+p.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";}
 function scan(x,n){if(MODE==="gen"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""&&p.fs?p.fs+x[n+1]:"";
- const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">${/gwar\\.mil\\.ru|roots\\.in\\.ua/.test(ya)?"карточка":"скан"} ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
  return a||(x[n+2]?`<span style="color:var(--dim)">файл ${esc(x[n+2])}</span>`:"");}
  if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
  return x[n]?`<span style="color:var(--dim)">файл ${esc(x[n])}</span>`:"";}
@@ -256,6 +260,13 @@ $("#q").addEventListener("input",()=>{lim=200;draw()});
 const u=new URLSearchParams(location.search);if(u.get("q"))$("#q").value=u.get("q");
 const h=+location.hash.slice(1);if(h>0&&h<P.length)cur=h;tabs();head();draw();
 </script>"""
+
+
+READ_NOTE = {
+    "": "<b>Чтение.</b> В колонке «уверенность» отмечено, насколько надёжно прочитана строка: уверенно, вероятно или спорно; знак «(?)» стоит у неуверенно прочитанных слов. Дословная запись дана в колонке «чтение дословно», где она есть. Родство однофамильцев, если его нет в самом документе, не установлено.",
+    "ПМВ": "<b>Как читать.</b> Сведения взяты с карточек портала как есть, с его написанием фамилий и мест. Колонка «сверка места» показывает, совпал ли в карточке уезд или губерния с нашим селом. Однофамилец — ещё не родственник: родство с семьями наших сёл не установлено, если об этом не сказано отдельно.",
+    "Репрессии": "<b>Как читать.</b> Колонки «сверка с документами» и «запись о рождении в МК» — наша проверка по ревизии 1858 года и проиндексированным метрическим книгам Краснополья. Родство однофамильцев не установлено.",
+}
 
 
 def build(write, page):
@@ -299,7 +310,7 @@ def build(write, page):
 <div class="phead"><div class="wrap"><div class="crumbs"><a href="{root}">Главная</a> / <a href="{root}places/">Населённые пункты</a> / <a href="{root}places/{ix['place']}/">{E(PLACES[ix['place']])}</a> / <a href="{root}places/indexes/">Индексы документов</a> / {E(ix['k'])} {ix['y']}</div>
 <h1>{E(KIND[ix['k']])} {ix['y']} {"годов" if "–" in str(ix['y']) else "года"} — поимённый индекс</h1><p>{E(PLACES[ix['place']])}. {E(ix['t'])}. {num(total)} {what}, по строке на каждого, со ссылкой на кадр.</p></div></div>
 <section><div class="wrap">
-<div class="note"><b>Документ.</b> {E(ix['c'])}.<br>{scan_note}<br><b>Чтение.</b> В колонке «уверенность» отмечено, насколько надёжно прочитана строка: уверенно, вероятно или спорно; знак «(?)» стоит у неуверенно прочитанных слов. Дословная запись дана в колонке «чтение дословно», где она есть. Родство однофамильцев, если его нет в самом документе, не установлено.</div>
+<div class="note"><b>Документ.</b> {E(ix['c'])}.<br>{scan_note}<br>{READ_NOTE.get(ix['k'], READ_NOTE[''])}</div>
 <p style="margin-top:12px">{ext}<span class="dlinks">{" ".join(dl)}</span> · <a href="{root}places/documents/#{ix['place']}">Все документы села</a></p>
 <div class="ixtabs" id="tabs"></div>
 <div class="tools" style="margin-top:10px"><input id="q" type="search" placeholder="Фамилия, имя, номер семьи или кадра"><span class="cnt" id="cnt"></span></div>

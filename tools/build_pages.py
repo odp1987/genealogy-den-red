@@ -26,7 +26,7 @@ LEGAL = ("Если какие-либо сведения на сайте, по в
          f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>. Каждое обращение регистрируется и рассматривается, '
          "сведения при необходимости скрываются или удаляются.")
 
-MENU = [("rod/", "rod", "Род"), ("chronicle/", "chronicle", "Хроника"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"),
+MENU = [("rod/", "rod", "Род"), ("chronicle/", "chronicle", "Хроника"), ("tree/", "tree", "Древо"), ("people/", "people", "Справочник"), ("photos/", "photos", "Фото"),
         ("places/", "places", "Населённые пункты"), ("persons/", "persons", "Жители"), ("families/", "families", "Семьи"), ("surnames/", "surnames", "Фамилии"),
         ("sources/", "sources", "Источники"), ("about/", "about", "Об исследовании")]
 
@@ -147,7 +147,7 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 table.t tbody tr:hover td{background:#faf5ea}
 .tw{overflow-x:auto;border-radius:12px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
-.tools input,.tools select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:15px}
+.tools input,.tools select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:15px;max-width:100%;min-width:0}
 .tools input{flex:1;min-width:220px}.tools .cnt{color:var(--dim);font-size:14px}
 .bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14.5px;margin:5px 0}
 .bar i{display:block;height:12px;border-radius:3px;background:var(--acc);opacity:.85}.bar span:last-child{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -738,6 +738,8 @@ document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const n=+th.
     import build_chronicle
     build_chronicle.build(write, page)
     build_byt.build(write, page)
+    import build_photos
+    build_photos.build(write, page, trees, SITE)
     build_indexes.build(write, page)
 
     # ---------- Об исследовании

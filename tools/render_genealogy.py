@@ -219,14 +219,31 @@ def parse_ged(ged_path):
     places = sorted({d["place"] for d in data if d["place"]})
     phdir = TREES_DIR/"photos"/ged_path.stem
     ph = {}
+    # photos.json: подписи и привязка фото к людям по коду GEDCOM (I012), а не по порядковому номеру —
+    # номер меняется, когда в древо добавляют людей. Фото, где есть хоть один живущий, не показываются.
+    ph_meta = json.loads((phdir/"photos.json").read_text(encoding="utf-8")) if (phdir/"photos.json").is_file() else []
+    by_ptr = {d["ptr"]: d for d in data}
+    caps, photos = {}, []
+    for e in ph_meta:
+        who = [by_ptr[x] for x in e["who"] if x in by_ptr]
+        if len(who) != len(e["who"]) or any(d["living"] for d in who) or not (phdir/e["file"]).is_file():
+            continue
+        u = "../photos/"+ged_path.stem+"/"+e["file"]
+        caps[u] = e["caption"] + (f" ({e['date']})" if e.get("date") else "")
+        photos.append(dict(e, url=u, people=[(d["id"], d["name"]) for d in who]))
+        for d in who:
+            ph.setdefault(d["id"], []).append(u)
+    listed = {e["file"] for e in ph_meta}
     if phdir.is_dir():
         for f in sorted(phdir.iterdir()):
+            if f.name in listed:
+                continue
             m = re.match(r"^(\d+)(?:_|\.)", f.name)
             if m and f.suffix.lower() in (".jpg",".jpeg",".png",".webp",".gif"):
                 ph.setdefault(int(m.group(1)), []).append("../photos/"+ged_path.stem+"/"+f.name)
     for d in data:
         if d["living"]: ph.pop(d["id"], None)
-    return dict(people=data, branches=branches, places=places, ph=ph)
+    return dict(people=data, branches=branches, places=places, ph=ph, phcap=caps, photos=photos)
 
 trees = {}
 for f in sorted(TREES_DIR.glob("*.ged")):
@@ -387,7 +404,7 @@ function show(i){
  <h2>${esc(p.name)}</h2>
  <div class="yr">${p.birt?("род. "+esc(p.birt)):""}${p.deat?(" · умер "+esc(p.deat)):""}</div>
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
- ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
+ ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc((D.phcap||{})[u]||"")}"><img src="${esc(u)}" alt="${esc((D.phcap||{})[u]||"фото")}" loading="lazy"></a>`).join("")}</div>`:""}
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
  <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}
  <span class="tag">Ветвь: ${esc(p.branch)}</span>${p.place?`<span class="tag">📍 ${esc(p.place)}</span>`:""}</div>`;
@@ -605,7 +622,7 @@ function sideShow(i){
  $("#side").innerHTML=`<span class="x" onclick="sideClose()">✕</span>
  <h2>${esc(p.name)}</h2>
  <div class="yr">${p.birt?("род. "+esc(p.birt)):""}${p.deat?(" · умер "+esc(p.deat)):""}</div>
- ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="фото" loading="lazy"></a>`).join("")}</div>`:""}
+ ${(D.ph||{})[p.id]?`<div class="phrow">${(D.ph||{})[p.id].map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc((D.phcap||{})[u]||"")}"><img src="${esc(u)}" alt="${esc((D.phcap||{})[u]||"фото")}" loading="lazy"></a>`).join("")}</div>`:""}
  <div style="margin:8px 0">${link(p.parents,"Родители")}${link(p.spouses,"Супруг(а)")}${link(children(i),"Дети")}</div>
  ${p.note?`<p style="overflow-wrap:anywhere">${esc(p.note)}</p>`:""}
  <div>${p.srcs.map((s,k)=>srcTag(s,(p.srcu||[])[k])).join("")}

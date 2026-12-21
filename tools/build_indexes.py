@@ -66,6 +66,16 @@ YA = "https://disk.yandex.ru/d/"
 PLACE_COLS = ("НП", "нп", "селение", "место", "населённый_пункт", "место_и_сословие")
 
 
+
+def dup_tail(t):
+    """Отличительная часть названия, когда у села два индекса одного вида и года."""
+    church = re.search(r"([А-ЯЁ][\w-]*(?:ая|ой) церк\w*)", t)
+    if church:
+        return church.group(1)
+    m = re.search(r"\(| — ", t)
+    tail = t[m.start():] if m else t.rsplit(", ", 1)[-1]
+    return re.sub(r"\s+", " ", tail.replace(" — ", "; ").replace("(", "").replace(")", "")).strip(" ;,")
+
 def place_col(head, ix):
     """Колонка места строки: заданная в manifest (place_col) или первая из PLACE_COLS; только для документов с place_col."""
     if not ix.get("place_col"):
@@ -303,8 +313,7 @@ def build(write, page):
             data.append({"name": p["name"], "cols": p["cols"], "rows": rows, "ya": pre,
                          "fs": f"https://www.familysearch.org/search/film/{ix['film']}?i=" if ix["film"] else ""})
         script = SCRIPT.replace("__P__", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")).replace("__M__", ix["mode"])
-        church = re.search(r"([А-ЯЁ][\w-]*(?:ая|ой) церк\w*)", ix["t"]) if dup[(ix["place"], ix["k"], str(ix["y"]))] > 1 else None
-        title = f"{KIND[ix['k']]} {ix['y']}" + (f" ({church.group(1)})" if church else "")
+        title = f"{KIND[ix['k']]} {ix['y']}" + (f" ({dup_tail(ix['t'])})" if dup[(ix["place"], ix["k"], str(ix["y"]))] > 1 else "")
         write(f"{url(ix)}index.html", page(root, "places", f"{title}, {PLACES[ix['place']]} — поимённый индекс", body, script))
         lst.append(ix)
 

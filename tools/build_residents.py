@@ -73,7 +73,7 @@ def people_of(head, body, ix, part_name):
     def add(r, name, sex="", age="", date="", role="", fam="", det=""):
         if not name.strip():
             return
-        pl = BI.place_of(g(r, pc), ix["place"]) if pc is not None else ix["place"]
+        pl = BI.place_of(g(r, pc), ix["place"], ix.get("place_skip", ())) if pc is not None else ix["place"]
         out.append((pl, [name.strip(), sex, age, date, role, fam, det], r))
 
     sur, giv, pat = col(H, "фамилия"), col(H, "имя"), col(H, "отчество")
@@ -120,7 +120,10 @@ def people_of(head, body, ix, part_name):
                 rl = (rl + ", " if rl else "") + g(r, H[extra])
         det = g(r, col(H, "выбыл_когда_и_куда"))
         for extra, lab in (("фамилия_по_реестру_неговевших", "фамилия по реестру: "), ("сколько_лет_не_был", "не был у исповеди лет: "),
-                           ("статус_1864", ""), ("откуда_переселены", "откуда: ")):
+                           ("статус_1864", ""), ("откуда_переселены", "откуда: "),
+                           ("год_рождения", "г. р. "), ("часть", ""), ("событие", ""), ("дата", ""),   # ПМВ (gwar.mil.ru)
+                           ("занятие", ""), ("приговор", ""), ("судьба", ""),                         # репрессированные (roots.in.ua)
+                           ("год_побега", "бежал в "), ("куда_бежал", ""), ("убыль", "")):
             if extra in H and g(r, H[extra]):
                 det = (det + "; " if det else "") + lab + g(r, H[extra])
         add(r, nm, g(r, sex), g(r, age_col(H, y)), "", rl, g(r, fam), det)
@@ -149,7 +152,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");let lim=200,sk=-1,dir=1;
 D.docs.forEach((d,i)=>{const o=document.createElement("option");o.value=i;o.textContent=d.l+" ("+d.n+")";$("#doc").appendChild(o)});
 function scan(x){const d=D.docs[x[7]],ya=x[8]?d.ya+x[8]:"",fs=x[9]!==""&&d.fs?d.fs+x[9]:"";
- const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">${/gwar\\.mil\\.ru|roots\\.in\\.ua/.test(ya)?"карточка":"скан"} ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
  return a||(x[10]?`<span style="color:var(--dim)">файл ${esc(x[10])}</span>`:"");}
 function draw(){const q=norm($("#q").value.trim()),dc=$("#doc").value,ws=q?q.split(/\\s+/):[];
  let r=D.rows.filter(x=>(dc===""||x[7]===+dc)&&(!ws.length||ws.every(w=>norm(x[0]+" "+x[4]+" "+x[5]+" "+x[6]).includes(w))));

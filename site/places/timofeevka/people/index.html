@@ -34,7 +34,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const norm=s=>s.toLowerCase().replace(/ё/g,"е");let lim=200,sk=-1,dir=1;
 D.docs.forEach((d,i)=>{const o=document.createElement("option");o.value=i;o.textContent=d.l+" ("+d.n+")";$("#doc").appendChild(o)});
 function scan(x){const d=D.docs[x[7]],ya=x[8]?d.ya+x[8]:"",fs=x[9]!==""&&d.fs?d.fs+x[9]:"";
- const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">${/gwar\.mil\.ru|roots\.in\.ua/.test(ya)?"карточка":"скан"} ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
  return a||(x[10]?`<span style="color:var(--dim)">файл ${esc(x[10])}</span>`:"");}
 function draw(){const q=norm($("#q").value.trim()),dc=$("#doc").value,ws=q?q.split(/\s+/):[];
  let r=D.rows.filter(x=>(dc===""||x[7]===+dc)&&(!ws.length||ws.every(w=>norm(x[0]+" "+x[4]+" "+x[5]+" "+x[6]).includes(w))));

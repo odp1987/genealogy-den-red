@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Перепись 1748, Город Салтов (Старый Салтов) — поимённый индекс</title>
+<title>Перепись 1748 (подьячие, причты, поляки, цыгане, отставные), Город Салтов (Старый Салтов) — поимённый индекс</title>
 <meta name="description" content="Генеалогическое исследование Дениса Осышного: род Осышных и населённые пункты, где жили его предки. Ревизские сказки, метрические книги, ссылки на источники.">
 <link rel="stylesheet" href="../../../../assets/site.css">
 </head><body>
@@ -44,7 +44,7 @@ function tabs(){const t=$("#tabs");if(P.length<2){t.style.display="none";return;
  t.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();cur=+a.dataset.i;lim=200;tabs();head();draw();});}
 function head(){const p=P[cur];$("#ix thead").innerHTML="<tr><th>Скан</th>"+p.cols.map(c=>`<th>${esc(c)}</th>`).join("")+"</tr>";}
 function scan(x,n){if(MODE==="gen"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""&&p.fs?p.fs+x[n+1]:"";
- const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
+ const a=(ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">${/gwar\.mil\.ru|roots\.in\.ua/.test(ya)?"карточка":"скан"} ↗</a>`:"")+(fs?(ya?" · ":"")+`<a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");
  return a||(x[n+2]?`<span style="color:var(--dim)">файл ${esc(x[n+2])}</span>`:"");}
  if(MODE==="kp"){const p=P[cur],ya=x[n]?p.ya+x[n]:"",fs=x[n+1]!==""?p.fs+x[n+1]:"";return (ya?`<a href="${esc(ya)}" target="_blank" rel="noopener">скан ↗</a>`:"")+(fs?` · <a href="${esc(fs)}" target="_blank" rel="noopener">FS ↗</a>`:"");}
  return x[n]?`<span style="color:var(--dim)">файл ${esc(x[n])}</span>`:"";}

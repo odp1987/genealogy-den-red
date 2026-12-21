@@ -14,4 +14,4 @@
 5. Форум ВГД, Сумской слободской полк (по Д. И. Багалею, 1886, с. 256): https://forum.vgd.ru/286/24892/10.htm
 6. «О мечте помещика Константина Хрущова»: https://moniacs.kh.ua/ru/o-mechte-pomeshhika-konstantina-hrushheva/
 7. Форум ВГД, тема о селе Рясном: https://forum.vgd.ru/5262/149992/0.htm
-8. Википедия (англ.), «Riasne, Sumy Oblast» (по «Харьковскому календарю на 1914 г.»): https://wiki.krisyotam.com/content/wikipedia_en_all_nopic_2026-03/Riasne%2C_Sumy_Oblast
+8. Украинская Википедия, [«Рясное (Сумский район)»](https://uk.wikipedia.org/wiki/%D0%A0%D1%8F%D1%81%D0%BD%D0%B5_%28%D0%A1%D1%83%D0%BC%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D1%80%D0%B0%D0%B9%D0%BE%D0%BD%29) (по «Харьковскому календарю на 1914 г.»); то же в английской [версии](https://en.wikipedia.org/wiki/Riasne,_Sumy_Oblast)

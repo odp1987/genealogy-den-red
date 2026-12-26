@@ -56,6 +56,8 @@ for y, t, c in [
 ]:
     KR.append((f"mk{y}", "МК", y, t, c, [(f"mk{y}_{p}", PART[p]) for p in "rbu"], []))
 
+KR_OPEN = {"mk1905", "mk1906"}   # у этих книг в TSV стоят ссылки на открытую папку Яндекс.Диска
+
 PLACE_LIST = json.loads((DIR / "places.json").read_text(encoding="utf-8"))["places"]
 PLACES = {p["key"]: p["name"] for p in PLACE_LIST}
 MANIFEST = json.loads((DIR / "manifest.json").read_text(encoding="utf-8"))
@@ -207,7 +209,7 @@ def registry():
         out.append(dict(place="krasnopolye", slug=slug, k="РС", y=y, t=t, c=c, mode="kp", film=film,
                         parts=[(slug, "")], links=[("Плёнка на FamilySearch", f"https://www.familysearch.org/search/film/{film}")]))
     for slug, k, y, t, c, parts, links in KR:
-        out.append(dict(place="krasnyanka", slug=slug, k=k, y=y, t=t, c=c, mode="kr", film=None, parts=parts, links=links))
+        out.append(dict(place="krasnyanka", slug=slug, k=k, y=y, t=t, c=c, mode="gen" if slug in KR_OPEN else "kr", film=None, parts=parts, links=links))
     for d in MANIFEST["docs"]:
         if not all((DIR / d["place"] / f"{p['code']}.tsv").exists() for p in d["parts"]):
             continue

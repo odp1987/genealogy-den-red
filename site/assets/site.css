@@ -1,10 +1,10 @@
 .nav{background:#23201b;color:#f3ead9}
-.nav .in{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:28px;min-height:58px}
+.nav .in{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:20px;min-height:58px}
 .nav .brand{font:600 20px/1 Georgia,"PT Serif","Times New Roman",serif;color:#fff;text-decoration:none;white-space:nowrap;letter-spacing:.01em}
 .nav .brand i{font-style:normal;color:#d9a441}
-.nav nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
 .nav nav::-webkit-scrollbar{display:none}
-.nav nav a{color:#d8cfbd;text-decoration:none;font-size:14px;padding:8px 11px;border-radius:7px;white-space:nowrap}
+.nav nav a{color:#d8cfbd;text-decoration:none;font-size:14px;padding:8px 8px;border-radius:7px;white-space:nowrap}
 .nav nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav nav a.on{color:#23201b;background:#d9a441;font-weight:600}
 @media(max-width:820px){.nav .in{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px 8px}.nav nav{margin-left:-8px;max-width:calc(100% + 8px);padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 84%,transparent);mask-image:linear-gradient(90deg,#000 84%,transparent)}}
@@ -21,6 +21,7 @@ h1,h2,h3{font-family:Georgia,"PT Serif","Times New Roman",serif;font-weight:600;
 .hero{background:linear-gradient(180deg,#2b2721 0%,#3a3128 100%);color:#f3ead9;padding:64px 0 56px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;border:1px solid rgba(217,164,65,.25);box-shadow:0 0 0 60px rgba(217,164,65,.05),0 0 0 140px rgba(217,164,65,.03)}
 .hero .wrap{position:relative;z-index:1}
+.crumbs+.kicker{margin-top:10px}
 .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:600}
 .hero h1{font-size:clamp(34px,5.2vw,58px);color:#fff;margin:14px 0 18px;max-width:820px}
 .hero p.lead{font-size:19px;max-width:720px;color:#e3d9c6;margin:0 0 28px}
